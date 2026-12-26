@@ -544,10 +544,12 @@
 
   function stampVersion() {
     try {
+      /* r20: show the version of this build (the page meta as loaded), not this file's own older label. */
+      var V = root.__preplinePageVersion || VERSION;
       var meta = document.querySelector('meta[name="prepline-version"]');
-      if (meta) meta.setAttribute('content', VERSION);
+      if (meta) meta.setAttribute('content', V);
       var badge = document.getElementById('appVersion');
-      if (badge) badge.textContent = 'Prepline v' + VERSION;
+      if (badge) badge.textContent = 'Prepline v' + V;
     } catch (e) {}
   }
 

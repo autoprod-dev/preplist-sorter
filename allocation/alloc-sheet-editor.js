@@ -542,7 +542,7 @@
     if (add && !add.__allocEditor) {
       add.__allocEditor = true;
       add.textContent = 'Open Excel editor';
-      add.title = 'Full spreadsheet editor (Univer) with Paula colour legend — formulas, fills, photo, print, then add to prep list';
+      add.title = 'Full spreadsheet editor (Univer) with colour legend — formulas, fills, photo, print, then add to prep list';
       add.onclick = function (ev) {
         ev.preventDefault();
         openFromForm();

@@ -361,7 +361,7 @@
     return '<div class="u47-progress no-print panel" id="u47Progress">' +
       '<b>Progress</b> ' + done + ' done · ' + part + ' part · ' + (total - done - part) + ' left · ~' + pct + '%' +
       '<div class="u47-progbar"><div style="width:' + pct + '%"></div></div>' +
-      '<div class="meta">Saved on this phone only. For another device, use Share progress code below. True live multi-device sync needs a backend — ask Gerard.</div>' +
+      '<div class="meta">Saved on this phone only. For another device, use Share progress code below. True live multi-device sync needs a backend — ask Autoprod.</div>' +
       '<div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap;">' +
       '<button type="button" class="secondary" id="u47ShareProg">Copy progress code</button>' +
       '<button type="button" class="ghost" id="u47LoadProg">Paste progress code</button>' +

@@ -5,7 +5,7 @@
  *    style as packs-per-dish / chef-hours (u480-settings-bar),
  *    collapsed by default; click Show → expand, click Hide → collapse.
  *    4 Changes check · 5 Prep summary · 6 Kitchen close & public holidays
- *    7 Export options · 8 Print options · 9 Calendar grid
+ *    7 Export options · 8 Print options · Calendar grid (unnumbered; moved by 4838)
  */
 (function (root) {
   'use strict';
@@ -55,21 +55,8 @@
   }
 
   function wireToggle(wrap, key) {
-    if (!wrap || wrap.__u4821Toggle) return;
-    wrap.__u4821Toggle = true;
-    var btn = wrap.querySelector('.u4821-toggle');
-    if (!btn) return;
-    btn.addEventListener('click', function () {
-      var collapsed = wrap.classList.toggle('u480-settings-collapsed');
-      openState[key] = !collapsed;
-      btn.textContent = collapsed ? 'Show' : 'Hide';
-      if (!collapsed && key === 'calendarSlot') {
-        try {
-          if (typeof setView === 'function') setView('week');
-          else if (typeof root.setView === 'function') root.setView('week');
-        } catch (e) {}
-      }
-    });
+    /* 4.8.35-r7: Show/Hide owned by upgrades-4840 (delegated). Do not attach listeners. */
+    return;
   }
 
   function ensureCollapsible(el, key, title, hint, extraClass) {
@@ -77,9 +64,10 @@
     var parent = el.parentNode;
     if (parent.classList && parent.classList.contains('u4821-wrap') &&
         parent.getAttribute('data-u4821') === key) {
-      parent.classList.toggle('u480-settings-collapsed', !openState[key]);
-      var b = parent.querySelector('.u4821-toggle');
-      if (b) b.textContent = openState[key] ? 'Hide' : 'Show';
+      /* Do NOT re-apply openState — u4822 reclones the button and drops our
+       * toggle listener, so openState goes stale and would slam the section shut. */
+      var b = parent.querySelector('.u4821-toggle, .u480-settings-bar button');
+      if (b) b.textContent = parent.classList.contains('u480-settings-collapsed') ? 'Show' : 'Hide';
       wireToggle(parent, key);
       return parent;
     }
@@ -101,9 +89,9 @@
     // Already have a wrap for this key next to it?
     var existing = document.querySelector('.u4821-wrap[data-u4821="' + key + '"]');
     if (existing) {
-      existing.classList.toggle('u480-settings-collapsed', !openState[key]);
-      var b = existing.querySelector('.u4821-toggle');
-      if (b) b.textContent = openState[key] ? 'Hide' : 'Show';
+      /* Keep the user's current open/closed state (see ensureCollapsible note). */
+      var b = existing.querySelector('.u4821-toggle, .u480-settings-bar button');
+      if (b) b.textContent = existing.classList.contains('u480-settings-collapsed') ? 'Show' : 'Hide';
       wireToggle(existing, key);
       d.classList.add('u4821-converted');
       return existing;
@@ -127,13 +115,15 @@
   }
 
   function ensureCalendarSlot() {
+    /* 4.8.35-r11: calendar lives under Work order / allocation — do not mount on Prepline */
+    return;
+
     var groups = document.getElementById('u480Groups');
     if (!groups) return;
     var existing = document.querySelector('.u4821-wrap[data-u4821="calendarSlot"]');
     if (existing) {
-      existing.classList.toggle('u480-settings-collapsed', !openState.calendarSlot);
-      var b = existing.querySelector('.u4821-toggle');
-      if (b) b.textContent = openState.calendarSlot ? 'Hide' : 'Show';
+      var b = existing.querySelector('.u4821-toggle, .u480-settings-bar button');
+      if (b) b.textContent = existing.classList.contains('u480-settings-collapsed') ? 'Show' : 'Hide';
       wireToggle(existing, 'calendarSlot');
       return;
     }
@@ -141,7 +131,7 @@
     wrap.className = 'u4821-wrap no-print';
     wrap.setAttribute('data-u4821', 'calendarSlot');
     if (!openState.calendarSlot) wrap.classList.add('u480-settings-collapsed');
-    wrap.innerHTML = makeBar('9 · Calendar grid', 'Week / month / year · Print A3', 'calendarSlot');
+    wrap.innerHTML = makeBar('Calendar grid', 'Week / month / year · Print A3', 'calendarSlot');
     var body = document.createElement('div');
     body.className = 'u4821-body';
     body.innerHTML =
@@ -186,6 +176,7 @@
       var btn = wrap.querySelector('.u480-settings-bar button');
       if (!btn || btn.__u4821Toggle) return;
       btn.__u4821Toggle = true;
+      return; /* 4.8.35-r7: no per-button listener — 4840 owns toggles */
       var fresh = btn.cloneNode(true);
       fresh.classList.add('u4821-toggle');
       btn.parentNode.replaceChild(fresh, btn);
@@ -206,7 +197,7 @@
     // 4 · Changes check
     var diff = document.getElementById('u47Diff');
     if (diff) {
-      ensureCollapsible(diff, 'changes', '4 · Changes check',
+      ensureCollapsible(diff, 'changes', 'Changes check',
         'Added · removed · qty vs last upload');
     }
 
@@ -218,28 +209,28 @@
         h2.dataset.u4821 = '1';
         h2.textContent = 'All dishes & packs';
       }
-      ensureCollapsible(sum, 'prepSummary', '5 · Prep summary (all dishes & packs)',
+      ensureCollapsible(sum, 'prepSummary', 'Prep summary (all dishes & packs)',
         'Tick dishes · pax · copy prep days');
     }
 
     // 6 · Kitchen close
     var kd = document.getElementById('blockedDaysPanel');
     if (kd) {
-      ensureCollapsible(kd, 'kitchenClose', '6 · Kitchen close & public holidays',
+      ensureCollapsible(kd, 'kitchenClose', 'Kitchen close & public holidays',
         'Prep auto-shifts off closed days');
     }
 
     // 7 · Export options  /  8 · Print options  (convert details → Show/Hide bars)
-    convertDetails('u480Export', 'export', '7 · Export options', 'Excel · PDF · email');
-    convertDetails('u480Print', 'print', '8 · Print options', 'sections · days · method · A3');
+    convertDetails('u480Export', 'export', 'Export options', 'Excel · PDF · email');
+    convertDetails('u480Print', 'print', 'Print options', 'sections · days · method · A3');
 
     // 9 · Calendar grid — always-available slot in toolbar groups
     ensureCalendarSlot();
 
-    // Also wrap the live calendar when week view is on
-    var cal = document.getElementById('u486Cal');
+    // 4.8.35-r11: calendar moved off Prepline page
+    var cal = null; // document.getElementById('u486Cal');
     if (cal) {
-      ensureCollapsible(cal, 'calendar', '9 · Calendar grid',
+      ensureCollapsible(cal, 'calendar', 'Calendar grid',
         'Week / month / year prep calendar', 'u4821-cal-wrap');
     }
 

@@ -274,7 +274,7 @@ function onAddBespoke(){
   else tab = (key+' - '+acronym).slice(0,31);
   bespokeSheets.push({tab, dish, date, event, meal, pax, acronym, ws, master:'(bespoke)'});
   renderBespoke();
-  status('Added bespoke sheet "'+tab+'" with Paula colour legend. Download prep list to include it.');
+  status('Added bespoke sheet "'+tab+'" with colour legend. Download prep list to include it.');
   if($('bespokeDish'))$('bespokeDish').value='';
 }
 

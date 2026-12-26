@@ -13,6 +13,8 @@
   'use strict';
   if (root.__preplineSessionOnly) return;
   root.__preplineSessionOnly = true;
+  /* r20: remember the version written in the page itself, before later upgrade files rewrite the meta tag. */
+  try { var _vm = document.querySelector('meta[name="prepline-version"]'); if (_vm) root.__preplinePageVersion = _vm.getAttribute('content') || ''; } catch (e) {}
 
   var EXACT = {
     'preplistDishDatabase_v1': 1,      /* recipe database (removed feature) */

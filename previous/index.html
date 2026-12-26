@@ -4,13 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="prepline-version" content="4.8.27">
+<meta name="prepline-version" content="4.8.35-r19">
 <meta name="theme-color" content="#1C1E1B">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Prepline">
 <title>Prepline: free kitchen prep list organiser and sorter</title>
+<script src="session-only.js"></script><!-- r14: uploads are session-only; keep OUTSIDE the SEO block (stripped in team/test/standalone builds) -->
 <!-- SEO:START (public site only; the team and test builds strip this block) -->
 <meta name="description" content="Free kitchen prep list organiser for chefs and cooks. Turn a menu, PDF or spreadsheet into prep lists sorted by dish, station and prep day, scale by pax, tag allergens, build supplier order sheets, print one page or share to phones. Runs in your browser, works offline.">
 <link rel="canonical" href="https://autoprod-dev.github.io/preplist-sorter/">
@@ -107,7 +108,10 @@ var LICENSE_CONFIG = {
 <script src="upgrades-4824.js"></script>
 <script src="upgrades-4825.js"></script>
 <script src="upgrades-4826.js"></script>
-<script src="upgrades-4827.js"></script>
+<script src="upgrades-4828.js"></script>
+<script src="upgrades-4835.js"></script>
+<script src="upgrades-4838.js"></script>
+<script src="upgrades-4840.js"></script>
 <!-- Full editors: Univer (Apache-2.0, self-hosted) + LuckyExcel + pdf-lib. Loaded on demand from sheet-builder.js / pdf-editor.js. -->
 <script src="sheet-builder.js"></script>
 <script src="pdf-editor.js"></script>
@@ -781,15 +785,41 @@ body.pb-open #surveyToast,body.asis-open #surveyToast,body.pb-open #revertPrevBt
 .pb-map-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin:10px 0}.pb-map-grid label{display:flex;flex-direction:column;font-size:12px;font-weight:600;gap:3px}
 .pb-map-grid select{font-size:15px;padding:6px;min-height:38px}
 </style>
+<style id="plLoaderCss">
+/* 4.8.35-r14 loading logo (screen only) */
+@media screen{
+.pl-loader{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:rgba(244,241,234,.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility 0s linear .2s}
+.pl-loader.on{opacity:1;visibility:visible;transition:opacity .15s ease}
+.pl-loader.pl-soft{pointer-events:none}
+.pl-loader-card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:26px 34px 22px;border-radius:18px;background:#fff;box-shadow:0 18px 50px rgba(28,30,27,.18),0 2px 8px rgba(28,30,27,.08);min-width:240px;max-width:86vw;text-align:center}
+.pl-loader .pl-logo{width:72px;height:72px;border-radius:16px;box-shadow:0 6px 18px rgba(28,30,27,.25);animation:plPulse 1.6s ease-in-out infinite}
+.pl-loader .pl-t{stroke-dasharray:10;stroke-dashoffset:10;animation:plTick 1.8s ease-in-out infinite}
+.pl-loader .t2{animation-delay:.3s}.pl-loader .t3{animation-delay:.6s}
+.pl-loader .pl-l{transform-origin:26px center;animation:plLine 1.8s ease-in-out infinite}
+.pl-loader .l2{animation-delay:.3s}.pl-loader .l3{animation-delay:.6s}
+.pl-loader-word{font:700 22px/1 Fraunces,Georgia,serif;color:#1C1E1B;letter-spacing:-.02em}
+.pl-loader-msg{font:600 13px/1.35 Inter,system-ui,sans-serif;color:#5C5F58;max-width:320px}
+.pl-loader-bar{width:180px;height:4px;border-radius:4px;background:#EDE6D6;overflow:hidden;margin-top:4px}
+.pl-loader-bar i{display:block;width:40%;height:100%;border-radius:4px;background:linear-gradient(90deg,#8A6A3D,#C9A46A);animation:plBar 1.1s ease-in-out infinite}
+@keyframes plPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+@keyframes plTick{0%{stroke-dashoffset:10}35%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:10}}
+@keyframes plLine{0%{transform:scaleX(.25);opacity:.5}40%,80%{transform:scaleX(1);opacity:1}100%{transform:scaleX(.25);opacity:.5}}
+@keyframes plBar{0%{transform:translateX(-110%)}100%{transform:translateX(260%)}}
+@media (prefers-reduced-motion:reduce){.pl-loader *{animation:none!important}.pl-loader .pl-t{stroke-dashoffset:0}}
+}
+@media print{.pl-loader{display:none!important}}
+</style>
 </head>
 <body>
+<div id="plLoader" class="pl-loader on" role="status" aria-live="polite" aria-hidden="false"><div class="pl-loader-card"><svg viewBox="0 0 64 64" aria-hidden="true" class="pl-logo"><rect width="64" height="64" rx="14" fill="#1C1E1B"/><rect x="12" y="13" width="9" height="9" rx="1.6" fill="#A57E45"/><path class="pl-t t1" d="M14.2 17.6l2.2 2.2 3.6-4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><rect class="pl-l l1" x="26" y="16" width="27" height="3.4" rx="1.7" fill="#F6F1E7"/><rect x="12" y="27.5" width="9" height="9" rx="1.6" fill="#A57E45"/><path class="pl-t t2" d="M14.2 32.1l2.2 2.2 3.6-4" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><rect class="pl-l l2" x="26" y="30.5" width="27" height="3.4" rx="1.7" fill="#F6F1E7"/><rect x="12.8" y="42.8" width="7.4" height="7.4" rx="1.2" fill="none" stroke="#A57E45" stroke-width="1.6"/><path class="pl-t t3" d="M14.2 46.6l2.2 2.2 3.6-4" fill="none" stroke="#A57E45" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/><rect class="pl-l l3" x="26" y="45" width="27" height="3.4" rx="1.7" fill="#8A6A3D"/></svg><div class="pl-loader-word">Prepline</div><div class="pl-loader-msg" id="plLoaderMsg">Loading Prepline…</div><div class="pl-loader-bar"><i></i></div></div></div>
+<script>setTimeout(function(){var l=document.getElementById('plLoader');if(l&&!window.PreplineUiR14)l.classList.remove('on');},15000);</script>
 <div id="apJsBanner" role="alert" style="display:block; position:relative; z-index:2147483647; margin:0; padding:14px 16px; background:#FFF4C2; color:#1C1E1B; border-bottom:2px solid #C9A227; font:15px/1.45 Arial, Helvetica, sans-serif; text-align:center;"><b>Prepline by Autoprod.</b> If this page looks blank or buttons don&#39;t work, save the file and open it in Chrome or Edge, or use the online version: <a href="https://autoprod-dev.github.io/prepline-free/" style="color:#1A4D8F; font-weight:bold; word-break:break-all;">https://autoprod-dev.github.io/prepline-free/</a></div>
 
 <div class="shell-masthead no-print">
   <div class="shell-brand">Prepline</div>
   <div class="shell-tabs">
     <button class="shell-tab-btn active" id="shellTabBtnPreplist" onclick="switchShellTab('preplist')" type="button">Preplist</button>
-    <a class="shell-tab-btn" id="allocLink" href="./allocation/" style="text-decoration:none" title="Section 1: work orders and staff allocation">Work orders &amp; allocation</a>
+    <a class="shell-tab-btn" id="allocLink" href="./allocation/" style="text-decoration:none" title="Section 1: work orders and staff allocation">Work order, allocation &amp; calendar grid</a>
     <button class="shell-tab-btn" id="shellTabBtnHelp" onclick="switchShellTab('help')" type="button">Help</button>
     <button class="shell-tab-btn" id="feedbackBtn" onclick="openFeedback()" type="button" title="Send feedback (opens your email app or copies the text)">Feedback</button>
     <a class="shell-tab-btn contact-link" id="contactLink" href="#" hidden title="Email Prepline support">Email us</a>
@@ -805,19 +835,16 @@ body.pb-open #surveyToast,body.asis-open #surveyToast,body.pb-open #revertPrevBt
   <div class="masthead no-print">
     <div>
       <h1>Prepline <span class="h1-tag">kitchen prep list organiser</span></h1>
-      <div class="sub" id="mastheadSub">Sort a preplist once, or build a recipe database you reuse every week — your choice below.</div>
+      <div class="sub" id="mastheadSub">Upload a preplist, production tools or purchase orders and sort them now. Files are used for this session only and never saved.</div>
     </div>
     <div class="tag" id="fileTag">no file loaded</div>
   </div>
-
-  <div class="viewtoggle no-print" id="toolModeToggle" style="margin-bottom:20px;"></div>
 
   <div class="panel no-print pro-panel" id="proPanel"></div>
 
   <div class="panel no-print" id="dbPanel">
     <div class="row no-print" style="justify-content:space-between; align-items:center;">
       <h2 style="margin:0;" id="dbPanelTitle">Load a preplist</h2>
-      <span id="backToWeeklyLink" style="display:none;"><button class="ghost" onclick="appMode='weekly'; renderApp();" type="button">← Back to this week's setup</button></span>
     </div>
     <div class="dropzone" id="dropzone">
       <div class="big">Drop an .xlsx preplist, or one or more production tool PDFs, here — or click to browse</div>
@@ -841,29 +868,6 @@ body.pb-open #surveyToast,body.asis-open #surveyToast,body.pb-open #revertPrevBt
       <button class="ghost" id="clearBtn" type="button">Clear this form</button>
       <div class="status" id="statusMsg" style="flex:1 1 auto;"></div>
       <div id="outputChoice" class="no-print" hidden style="flex-basis:100%;"></div>
-    </div>
-    <div class="row no-print" id="dbManageRow" style="margin-top:16px; display:none; align-items:center; border-top:1px solid var(--line); padding-top:14px;">
-      <div class="meta" id="dbCountMeta" style="font-size:12px; color:var(--ink-soft); flex:1 1 auto;"></div>
-      <button class="secondary" onclick="exportDatabase()" type="button">Export database (backup)</button>
-      <button class="ghost" onclick="document.getElementById('dbImportInput').click()" type="button">Import backup</button>
-      <input type="file" id="dbImportInput" accept=".json" style="display:none;">
-      <button class="ghost" onclick="clearDatabase()" type="button" style="color:var(--prot);">Clear database</button>
-    </div>
-  </div>
-
-  <div class="panel no-print" id="weeklyPanel" style="display:none;">
-    <div class="row no-print" style="justify-content:space-between; align-items:center; margin-bottom:4px;">
-      <h2 style="margin:0;">This week's preplist</h2>
-      <button class="ghost" onclick="appMode='database'; renderApp();" type="button">+ Add more dishes / manage database</button>
-    </div>
-    <div class="small" style="font-size:12px;color:var(--ink-soft); margin:6px 0 14px;">
-      Tick the dishes running this week, enter each one's pax and event date, then Generate. Everything else —
-      totals, sections, prep-day scheduling, staffing — is calculated automatically, same as always.
-    </div>
-    <div id="weeklyDishList"></div>
-    <div class="row" style="margin-top:14px; align-items:center;">
-      <button id="generateWeeklyBtn" onclick="generateWeekly()" type="button">Generate this week's preplist</button>
-      <div class="status" id="weeklyStatusMsg" style="flex:1 1 auto;"></div>
     </div>
   </div>
 
@@ -947,25 +951,17 @@ body.pb-open #surveyToast,body.asis-open #surveyToast,body.pb-open #revertPrevBt
   <div id="resultsArea"></div>
 
   <footer class="no-print">
-    <div id="appVersion" style="font-family:'IBM Plex Mono',monospace; font-size:11px; margin-bottom:6px;">Prepline v4.8.27</div>
+    <div id="appVersion" style="font-family:'IBM Plex Mono',monospace; font-size:11px; margin-bottom:6px;">Prepline v4.8.35-r19</div>
     <div class="footer-links"><a href="privacy.html" id="privacyLink" target="_blank" rel="noopener" onclick="return privacyLinkClick(event)">Privacy</a> · <a href="#" id="footerReportLink" onclick="openReport(); return false;">Report a problem</a></div>
-    Two ways to use this: <b>One-time sort</b> works exactly like a normal upload-and-go tool — nothing is
-    saved anywhere, close the tab and it's gone (print or export first). <b>Recipe database</b> instead saves
-    every dish's ingredients and per-pax quantities in this browser, reloading automatically every time you
-    reopen this file — no re-uploading week to week, just tick dishes, enter pax and a date, and Generate. That
-    database is stored via this browser's local storage, tied to this device/browser: export a backup
-    occasionally (button above, in Recipe database mode) in case you switch computers, switch browsers, or
-    clear browsing data.
+    <b>Session only:</b> uploaded preplists, production tools and purchase orders are used for this tab only.
+    Nothing from an upload is saved to this browser, so a reload or closing the tab clears them (print or export first).
+    Settings such as venue rules, print and chef-hours preferences are still remembered on this device.
     Sorting is keyword-based and won't be perfect — use the section dropdown on any row to move it.
     Prep stage for 4-day proteins: day 4 collect&amp;trim, day 3 sear/cool, day 2 re-tray/roast, event day box off.
     Fish &amp; seafood: 2 days (collect/trim then process/tray). Prawns: 1 day before (ordered day-before for freshness; not early-batched). Other proteins 4 days (poultry 3). Crab croquettes: 4 days. Soft veg: 2 days (zucchini, radish, sauteed warrigal, shaved fennel, celeriac remoulade, apple). Hard veg: 4 days (carrots, onions, beetroot, pumpkin, potato/sweet potato, leeks, turnips, roasted/sous-vide fennel, gem/witlof, picked leaves/flowers, iceplant, samphire, karkalla, seablight, picked warrigal, pickled veg). Micro herbs: 1 day (not early-batched). Other veg: raw ≤4 / cooked ≤3 fallback. Poultry: 3 days (overrides general 4-day protein). Cheese: 3 days. Dressings &amp; butters: 4 days. Purees: 2 days before the event only (no earlier batching). Long-life mise (dressings, any croutons, powders, crumbs, oils, soils, gels e.g. Yuzu Gel): made once ≤4 days before first event of the week, covers the whole week;
-    then mapped onto real weekdays — in Recipe database mode, working backward from the event date you enter
-    each week (a Saturday event runs Wed/Thu/Fri/Sat prep); in One-time sort mode, from a weekday named in the
+    then mapped onto real weekdays, from a weekday named in the
     dish's tab (e.g. "Mains Beef Fillet Saturday") or set manually per dish. The "By prep day" view groups every
-    dish's tasks by that real weekday across the whole week. Team leader names, section moves, pax counts, and
-    day assignments are saved automatically to this browser as you work, so a refresh or an accidental close won't
-    lose them — this week's pax/date selections in Recipe database mode are the one exception and reset each week
-    by design. Export or print if you want a copy outside this browser.
+    dish's tasks by that real weekday across the whole week. Export or print if you want a copy outside this browser.
   </footer>
   <div class="print-only made-with-footer" id="madeWithFooter" hidden style="margin-top:18px; padding-top:8px; border-top:1px solid #ccc; font:11px 'Inter',sans-serif; color:#777; text-align:center;">Made with Prepline</div>
 </div>
@@ -1027,7 +1023,7 @@ body.pb-open #surveyToast,body.asis-open #surveyToast,body.pb-open #revertPrevBt
     <div class="help-body">
       <h3>Load a preplist</h3>
       <p>Drop an .xlsx preplist, or one or more production tool PDFs, into the dropzone. Every tab in a workbook is read as one dish; a PDF is read from each dish's front page, so its quantities are finished/cooked weights (check the production tool for raw weights).</p>
-      <p class="note">Choose "recipe database" mode if you want to build a reusable library you'll draw on every week, or "one-time sort" for a single preplist you won't reuse. Either way, your work saves automatically to this browser as you go.</p>
+      <p class="note">Files are used for this session only. Nothing you upload is saved to this browser, so print or export before you close or reload the tab.</p>
     </div>
   </div>
   <div class="help-step">
@@ -1076,7 +1072,7 @@ body.pb-open #surveyToast,body.asis-open #surveyToast,body.pb-open #revertPrevBt
     <div class="help-num">07</div>
     <div class="help-body">
       <h3>Allergen tags</h3>
-      <p>Open “4 · Ingredients” under the list. Each ingredient gets suggested tags from its name (gluten, dairy, egg, tree nuts, peanuts, sesame, soy, fish, crustacea, molluscs, lupin), shown with a ? until you confirm or edit them. Add your own tags (e.g. celery, sulphites) and dish-level tags. Confirmed tags are remembered on this device and saved with dishes in the recipe database.</p>
+      <p>Open “4 · Ingredients” under the list. Each ingredient gets suggested tags from its name (gluten, dairy, egg, tree nuts, peanuts, sesame, soy, fish, crustacea, molluscs, lupin), shown with a ? until you confirm or edit them. Add your own tags (e.g. celery, sulphites) and dish-level tags. Confirmed tags are remembered on this device.</p>
       <p>Tags show in every view, every printout and an Allergens column in all three Excel exports.</p>
       <p class="note">Suggestions come from a keyword list and can be wrong or incomplete. Always check them against supplier specifications. Prepline does not guarantee allergen information.</p>
     </div>
@@ -1276,13 +1272,210 @@ function pdfRefGeometry(items, scale){
   const up = r=>r.top - 0.85*(r.sz||10);   // pdf.js 'top' is the text baseline: box top = a little above it
   return {refRows: rows.map((r,i)=>({name:r.name, top:up(r), bot: rows[i+1] ? up(rows[i+1]) : (lastBot ? Math.min(lastBot, up(r)+28) : up(r)+24)})), refBox:{x0:bx0, x1: Math.max(pageW + 2, bx0 + 68)}, refScale:scale};
 }
+// A (SUB) recipe page (title contains "(SUB)", or recipe category "SUB RECIPES")
+// never gets supplier/delivery Ref # fills. If Batch numbers has a BAT for that
+// sub-recipe nearest to (and on or before) the event, within 92 days, every Ref #
+// on that page (and any continuation) is marked "Done as per BAT number PT".
+const SUB_PAGE_REF_STAMP = 'Done as per BAT number PT';
+function poIsSubRecipePage(title, categories){
+  if (/\(\s*sub\s*\)/i.test(String(title || ''))) return true;
+  if (/\bSUB\s+RECIPES?\b/i.test(String(categories || ''))) return true;
+  return false;
+}
+function origPageIsSubRecipe(entry, dish){
+  if (entry && entry.isSubRecipe) return true;
+  if (poIsSubRecipePage(dish, entry && entry.categories)) return true;
+  if (poIsSubRecipePage(entry && entry.pageLabel, entry && entry.categories)) return true;
+  return false;
+}
+function origSubRecipeLookupName(entry, dish){
+  let n = entry && entry.subName ? String(entry.subName).trim() : '';
+  if (!n && entry && entry.pageLabel) n = String(entry.pageLabel).replace(/\s*\([^)]*page\s+\d+\)\s*$/i, '').replace(/\s*\(continued\)\s*$/i, '').trim();
+  if (!n && poIsSubRecipePage(dish)) n = String(dish || '').trim();
+  if (!n) return '';
+  return /\(\s*sub\s*\)/i.test(n) ? n : (n + ' (SUB)');
+}
+function origSubPageBatText(entry, dish){
+  if (typeof P27Batch === 'undefined' || !P27Batch || typeof P27Batch.matchFor !== 'function') return '';
+  const name = origSubRecipeLookupName(entry, dish);
+  if (!name) return '';
+  const functionDate = dish ? getEventDateStr(dish) : null;
+  try {
+    const m = P27Batch.matchFor(name, {functionDate, forFill:true});
+    if (m && m.status === 'ok') return SUB_PAGE_REF_STAMP;
+  } catch (e) {}
+  return '';
+}
+function origLogSubPage(entry, dish, text){
+  try {
+    const name = origSubRecipeLookupName(entry, dish) || String(dish || '');
+    if (text){
+      poLogFill(name, {status:'ok', matchKind: SUB_PAGE_REF_STAMP, item:{supplier: SUB_PAGE_REF_STAMP, desc:name, n:(entry && entry.refRows || []).length, po:{delivery:'', req:''}}});
+    } else {
+      poLogFill(name, {status:'sub', logSkip:'no in-range BAT — (SUB) page Ref # left blank', item:{supplier:'', po:{}}});
+    }
+  } catch (e) {}
+}
+function subPageStampForDish(dish){
+  if (!poIsSubRecipePage(dish)) return null;
+  if (typeof P27Batch === 'undefined' || !P27Batch || typeof P27Batch.matchFor !== 'function') return '';
+  const name = /\(\s*sub\s*\)/i.test(String(dish || '')) ? String(dish) : (String(dish || '').trim() + ' (SUB)');
+  try {
+    const m = P27Batch.matchFor(name, {functionDate: getEventDateStr(dish), forFill:true});
+    if (m && m.status === 'ok') return SUB_PAGE_REF_STAMP;
+  } catch (e) {}
+  return '';
+}
+// PT Ref # box: one short "Supplier dd/mm/yyyy" only (never several deliveries joined).
+function poRefOneBoxText(m){
+  if (!m) return '';
+  // Prefer the matcher boxText (sub-recipe BATs use "BAT-xxx dd/mm/yyyy"; supplier
+  // fills already store one short "Supplier dd/mm/yyyy" here). Falling through to
+  // poBoxText(m.item) was turning a BAT fill into the placeholder "sub-recipe BAT".
+  const t = (m.boxText || (typeof poRefFillText === 'function' ? poRefFillText(m) : '') || (m.item && typeof poBoxText === 'function' ? poBoxText(m.item) : '') || '');
+  return String(t).split(/\s*;\s*/)[0].trim();
+}
+function poSplitRefBox(text){
+  const s = String(text || '').trim();
+  const m = s.match(/^(.*?)(?:\s+(\d{1,2}\/\d{1,2}\/\d{4}))?$/);
+  let supplier = ((m && m[1]) || s).trim();
+  const date = (m && m[2]) || '';
+  // Drop a duplicated trailing date (BAT "CODE  dd/mm/yyyy" plus the same date again).
+  if (date){
+    const re = new RegExp('\\s+' + date.replace(/\//g, '\\/') + '\\s*$');
+    supplier = supplier.replace(re, '').trim();
+  }
+  return { supplier, date };
+}
+function poShortenToWidth(c, text, maxW){
+  if (c.measureText(text).width <= maxW) return text;
+  const ell = '…';
+  let lo = 0, hi = text.length;
+  while (lo < hi){
+    const mid = Math.ceil((lo + hi) / 2);
+    if (c.measureText(text.slice(0, mid) + ell).width <= maxW) lo = mid; else hi = mid - 1;
+  }
+  return lo > 0 ? text.slice(0, lo).replace(/[,\s]+$/, '') + ell : ell;
+}
+function poWrapToWidth(c, text, maxW, maxLines){
+  const cap = Math.max(1, maxLines || 1);
+  if (c.measureText(text).width <= maxW) return [text];
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  const lines = [];
+  let cur = '';
+  words.forEach(w=>{
+    const trial = cur ? (cur + ' ' + w) : w;
+    if (c.measureText(trial).width <= maxW) cur = trial;
+    else { if (cur) lines.push(cur); cur = w; }
+  });
+  if (cur) lines.push(cur);
+  const out = [];
+  lines.forEach(l=>{
+    if (c.measureText(l).width <= maxW) out.push(l);
+    else out.push(poShortenToWidth(c, l, maxW));
+  });
+  if (out.length > cap){
+    const keep = out.slice(0, cap);
+    keep[cap - 1] = poShortenToWidth(c, keep[cap - 1], maxW);
+    return keep;
+  }
+  return out;
+}
+// Ref # overlay wrap: never ellipsis, never cut, never squash with fillText maxWidth.
+// Split a single over-wide token on characters only if it cannot fit the column.
+function poWrapRefLines(c, text, maxW){
+  const words = String(text || '').split(/\s+/).filter(Boolean);
+  if (!words.length) return [''];
+  function pieces(w){
+    if (c.measureText(w).width <= maxW) return [w];
+    const bits = [];
+    let cur = '';
+    for (let i = 0; i < w.length; i++){
+      const trial = cur + w.charAt(i);
+      if (cur && c.measureText(trial).width > maxW){ bits.push(cur); cur = w.charAt(i); }
+      else cur = trial;
+    }
+    if (cur) bits.push(cur);
+    return bits.length ? bits : [w];
+  }
+  const tokens = [];
+  words.forEach(w=>pieces(w).forEach(p=>tokens.push(p)));
+  const lines = [];
+  let cur = '';
+  tokens.forEach(w=>{
+    const trial = cur ? (cur + ' ' + w) : w;
+    if (c.measureText(trial).width <= maxW) cur = trial;
+    else { if (cur) lines.push(cur); cur = w; }
+  });
+  if (cur) lines.push(cur);
+  return lines.length ? lines : [''];
+}
+function origRefLayout(c, text, x, y, w, h, S, minY, maxY){
+  // 8.5pt like the PT ingredient names. If a wrap would overflow this row
+  // (and cover the next Ref #), step the size down — crisp, no squash or
+  // ellipsis — until it fits. Never go below 6pt.
+  const REF_FS = 8.5, REF_FLOOR = 6;
+  const maxW = Math.max(4, w - 2);
+  const one = String(text || '').split(/\s*;\s*/)[0].trim();
+  const lo = (minY == null || !isFinite(minY)) ? y : minY;
+  const hi = (maxY == null || !isFinite(maxY)) ? (y + Math.max(1, h)) : maxY;
+  const avail = Math.max(1, hi - lo);
+  function wrapAt(fs){
+    const px = fs * S, lineH = px * 1.05;
+    c.font = '600 ' + px + 'px Arial, Helvetica, sans-serif';
+    let lines;
+    if (one === SUB_PAGE_REF_STAMP){
+      lines = poWrapRefLines(c, one, maxW);
+    } else if (!/\d{1,2}\/\d{1,2}\/\d{4}/.test(one)){
+      lines = poWrapRefLines(c, one, maxW);
+    } else {
+      const parts = poSplitRefBox(one);
+      const single = [parts.supplier, parts.date].filter(Boolean).join(' ');
+      if (c.measureText(single).width <= maxW) lines = [single];
+      else if (parts.date && c.measureText(parts.supplier).width <= maxW && c.measureText(parts.date).width <= maxW){
+        lines = [parts.supplier, parts.date];
+      } else {
+        lines = poWrapRefLines(c, single, maxW);
+      }
+    }
+    const totalH = Math.max(lineH, lines.length * lineH);
+    return { lines, lineH, totalH, fs, px };
+  }
+  let fs = REF_FS, lay = wrapAt(fs);
+  while (lay.totalH > avail + 0.01 && fs > REF_FLOOR + 0.001){
+    fs = Math.max(REF_FLOOR, Math.round((fs - 0.25) * 100) / 100);
+    lay = wrapAt(fs);
+  }
+  let ty = lo + (avail - lay.totalH) / 2;
+  if (ty < lo) ty = lo;
+  if (ty + lay.totalH > hi) ty = Math.max(lo, hi - lay.totalH);
+  return { lines: lay.lines, ty, lineH: lay.lineH, totalH: lay.totalH, fs: lay.fs, px: lay.px, x, w, maxW };
+}
+function drawOrigRefText(c, text, x, y, w, h, S, minY, maxY){
+  const lay = origRefLayout(c, text, x, y, w, h, S, minY, maxY);
+  c.font = '600 ' + lay.px + 'px Arial, Helvetica, sans-serif';
+  c.fillStyle = '#0B3D91';
+  c.textBaseline = 'top';
+  let ty = lay.ty;
+  lay.lines.forEach(line=>{ c.fillText(line, x, ty); ty += lay.lineH; });
+  return lay;
+}
+
 function origRefLines(entry, dish){
   if (!entry || !entry.refRows || !POS.length) return [];
+  if (origPageIsSubRecipe(entry, dish)){
+    const text = origSubPageBatText(entry, dish);
+    origLogSubPage(entry, dish, text);
+    return text ? entry.refRows.map(r=>({row:r, text})) : [];
+  }
   const functionDate = dish ? getEventDateStr(dish) : null;
   return entry.refRows.map(r=>{
     const m = poMatchFor(r.name, {functionDate, forFill:true});
-    const txt = (m && m.status==='ok') ? poRefFillText(m) : '';
-    return txt ? {row:r, text:txt} : null;
+    if (m && m.status==='ok'){
+      poLogFill(r.name, m);
+      return {row:r, text: poRefOneBoxText(m)};
+    }
+    return null;
   }).filter(Boolean);
 }
 const origCompCache = {};
@@ -1297,27 +1490,93 @@ function origComposed(entry, dish){
       try{
         const cv = document.createElement('canvas'); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
         const c = cv.getContext('2d'); c.drawImage(img, 0, 0);
-        const S = entry.refScale || 1.35, bx = entry.refBox, pad = 1.5;
-        lines.forEach(({row, text})=>{
-          const x = bx.x0 * S, w = Math.max(40, (Math.min(bx.x1, cv.width / S - 3) - bx.x0)) * S, y = (row.top + 0.5) * S, h = Math.max(9, row.bot - row.top - 1) * S;
-          c.fillStyle = '#fff'; c.fillRect(x - 1, y, w + 2, h);
-          // v3.4.9-r7.1: ONE line, the largest size that fits inside its own box (width and height), never below 8 pt;
-          // a name too long even at 8 pt is narrowed (condensed) to the box width instead of spilling over.
-          const REF_MIN = 8, REF_MAX = 14;
-          let fs = Math.min(REF_MAX, (h / S) / 1.04);
-          for (; fs > REF_MIN; fs -= 0.2){ c.font = '600 ' + (fs * S) + 'px Arial, Helvetica, sans-serif'; if (c.measureText(text).width <= w - 2) break; }
-          fs = Math.max(REF_MIN, fs); const px = fs * S; c.font = '600 ' + px + 'px Arial, Helvetica, sans-serif';
-          c.fillStyle = '#0B3D91'; c.textBaseline = 'top';
-          const ty = y + Math.max(0, (h - px * 1.04) / 2);
-          c.fillText(text, x, ty, w - 2);   // maxWidth: condensed to fit when needed, never wider than the box
+        const S = entry.refScale || 1.35, bx = entry.refBox, pad = 8;
+        const x = bx.x0 * S;
+        const right = Math.min((bx.x1 != null ? bx.x1 * S : cv.width - pad), cv.width - pad);
+        const w = Math.max(4, right - x);
+        const allRows = (entry.refRows || []).slice().sort((a,b)=>a.top-b.top);
+        function findSectionRule(fromY){
+          // First thin horizontal divider below the ingredients (crosses left of
+          // the Ref # column, a sharp dark spike — not a text row).
+          const pad = 2;
+          const yStart = Math.min(cv.height - 1, Math.max(0, Math.ceil(fromY)));
+          const y0 = Math.max(0, yStart - pad);
+          const y1 = Math.min(cv.height - 1, yStart + Math.round(50 * S));
+          const xa = Math.max(0, Math.floor(Math.min(x - 80, cv.width * 0.5)));
+          const xb = Math.min(cv.width, Math.ceil(Math.max(right + 10, x + 80)));
+          const span = xb - xa;
+          if (span < 20 || y1 <= y0) return Math.min(cv.height, fromY + 24);
+          const data = c.getImageData(xa, y0, span, y1 - y0 + 1).data;
+          const rows = [];
+          for (let y = 0; y <= y1 - y0; y++){
+            let dark = 0, xmin = span, xmax = 0;
+            for (let i = 0; i < span; i++){
+              const o = (y * span + i) * 4;
+              const r = data[o], g = data[o + 1], b = data[o + 2];
+              if (r < 210 && g < 210 && b < 210 && Math.abs(r - g) < 40 && Math.abs(r - b) < 40){
+                dark++;
+                if (i < xmin) xmin = i;
+                if (i > xmax) xmax = i;
+              }
+            }
+            rows.push({ dark, xmin, xmax });
+          }
+          for (let y = yStart - y0; y < rows.length - 1; y++){
+            const cur = rows[y], prev = rows[y - 1] || rows[y], next = rows[y + 1] || rows[y];
+            const wide = cur.dark > span * 0.65 && (cur.xmax - cur.xmin) > 80 && (xa + cur.xmin) <= x - 8;
+            const prev2 = rows[y - 2] || prev;
+            const next2 = rows[y + 2] || next;
+            const next3 = rows[y + 3] || next2;
+            const peak = cur.dark > prev2.dark * 1.5 && cur.dark > next3.dark * 1.5;
+            const thick = (rows[y + 1] && rows[y + 1].dark > cur.dark * 0.8) && (rows[y + 2] && rows[y + 2].dark > cur.dark * 0.8);
+            if (wide && peak && !thick) return y0 + y;
+          }
+          return Math.min(cv.height, fromY + 24);
+        }
+        const lastRow = allRows[allRows.length - 1];
+        // Start at the last ingredient name so a divider on that row's underline is not missed.
+        const sectionBottom = findSectionRule(lastRow ? lastRow.top * S : 0);
+        const topLimit = allRows.length ? Math.max(0, allRows[0].top * S - 2) : 0;
+        const bottomLimit = Math.max(topLimit + 8, sectionBottom - 5);
+        const GAP = 1;
+        const rowIndex = (row)=> allRows.findIndex(r => r === row || (r.top === row.top && r.bot === row.bot));
+        // Each fill stays inside its own ingredient row. If 8.5pt (wrapped)
+        // would cover the next Ref # or the Method rule, origRefLayout shrinks
+        // the type until it fits — it never shifts into another row.
+        const laid = lines.map(({row, text})=>{
+          const idx = rowIndex(row);
+          const next = (idx >= 0 && idx < allRows.length - 1) ? allRows[idx + 1] : null;
+          const minY = row.top * S;
+          const rowBot = (row.bot != null ? row.bot * S : minY + 24);
+          const maxY = Math.max(minY + 1, Math.min(rowBot, next ? next.top * S : 1e9, bottomLimit) - GAP);
+          const lay = origRefLayout(c, text, x, minY, w, maxY - minY, S, minY, maxY);
+          return { row, text, y: minY, h: maxY - minY, lay, maxY };
         });
-        const u = cv.toDataURL('image/jpeg', 0.85); origCompCache[key] = u; res(u);
+        // White-wipe only the text band, clipped so it cannot cover the next
+        // Ref # or the Method divider, then paint every fill on top.
+        laid.forEach(item=>{
+          const fillY = item.lay.ty - 1;
+          const fillBot = Math.min(item.lay.ty + item.lay.totalH + 1, item.maxY, bottomLimit + 1);
+          const fillH = Math.max(1, fillBot - fillY);
+          c.fillStyle = '#fff';
+          c.fillRect(x - 1, fillY, w + 2, fillH);
+        });
+        laid.forEach(item=>{
+          const lay = item.lay;
+          c.font = '600 ' + lay.px + 'px Arial, Helvetica, sans-serif';
+          c.fillStyle = '#0B3D91';
+          c.textBaseline = 'top';
+          let ty = lay.ty;
+          lay.lines.forEach(line=>{ c.fillText(line, x, ty); ty += lay.lineH; });
+        });
+        const u = cv.toDataURL('image/jpeg', 0.92); origCompCache[key] = u; res(u);
       }catch(e){ rej(e); }
     };
     img.onerror = ()=>rej(new Error('image'));
     img.src = entry.dataUrl;
   });
 }
+
 function renderOriginalsTab(){
   const dishes = Object.keys(originalPageImages), n = dishes.reduce((a,d)=>a+originalPageImages[d].length,0);
   const filled = dishes.reduce((a,d)=>a+originalPageImages[d].reduce((b,e)=>b+origRefLines(e,d).length,0),0);
@@ -1328,7 +1587,7 @@ function renderOriginalsTab(){
       <button class="ghost" type="button" onclick="printOriginalsAll()">🖨️ Print the original pages</button>
       <button class="ghost" type="button" onclick="(window.exportOriginalXlsx479||window.exportAsIsXlsxWithPhotos||function(){})('upload')" title="One tab per dish with photos embedded when present">📊 Download original .xlsx (with photos)</button>
     </div>
-    <div class="meta no-print">${n} page(s) as uploaded. ${POS.length ? `The <b>Ref #</b> box shows the supplier and delivery date from the uploaded requisition(s) for <b>${filled}</b> ingredient(s) whose delivery is within 3 days before the function (on the day or 1–3 days prior); ingredients with no match, delivery outside that window, or sub-recipes stay blank.` : 'Upload the requisition sheet(s) with the production tools to fill the Ref # boxes.'}</div>
+    <div class="meta no-print">${n} page(s) as uploaded. ${POS.length ? `The <b>Ref #</b> box shows the supplier and delivery date from the uploaded requisition(s) for <b>${filled}</b> ingredient(s) whose delivery is <b>3 or 4 days before</b> the batch/event date (prefer 3; BAT date first). Match similar names first (plurals / short–long / synonyms like prawn↔shrimp, coriander↔cilantro, eggplant↔aubergine; prefer the supplier shown on the PT). Fresh & perishable lines allow delivery <b>0–4 days</b> before BAT (prefer 3, then 4). Microherbs, fish & seafood (incl. oysters; Get Fish) use <b>0–2</b>. <b>HENG</b> is <b>0–1</b> only. Tap water, ice, sub-recipes and unmatched lines stay blank.` : 'Upload the requisition sheet(s) with the production tools to fill the Ref # boxes.'}</div>
     ${dishes.map(d=>originalPageImages[d].map((e,i)=>`<div class="orig-page"><div class="orig-head no-print"><b>${escapeHtml(cleanDishName(d))}</b> <span class="meta">${escapeHtml(e.pageLabel||'')}</span> <button class="ghost" type="button" onclick="openOriginalViewer('${encodeURIComponent(d).replace(/'/g,'%27')}')">📖 View original</button></div><img class="orig-img" data-od="${escapeHtml(encodeURIComponent(d))}" data-oi="${i}" src="${e.dataUrl}" alt="${escapeHtml(cleanDishName(d))}"></div>`).join('')).join('')}
   </div>`;
 }
@@ -1340,10 +1599,40 @@ function composeOriginalsInDom(){
 }
 async function printOriginalsAll(){
   const items = []; Object.keys(originalPageImages).forEach(d=>originalPageImages[d].forEach(e=>items.push({d, e})));
+  if (!items.length){
+    const msg = 'Upload the original production tool PDFs first (drop them with the preplist), then use “Print the original pages”.';
+    try{ setStatus(msg, 'err'); }catch(e){}
+    return { ok:false, reason:'no-pt-pdfs' };
+  }
   const urls = await Promise.all(items.map(x=>origComposed(x.e, x.d).catch(()=>x.e.dataUrl)));
   const imgsHtml = items.map((x,i)=>`<div class="pg"><img src="${urls[i]}"></div>`).join('');
-  printViaIframe(`<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Original production tools</title><style>body{margin:0}.pg{page-break-after:always;display:flex;justify-content:center;padding:8px 0}.pg:last-child{page-break-after:auto}img{max-width:100%;height:auto}</style></head><body>${imgsHtml}</body></html>`);
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Original production tools</title><style>body{margin:0}.pg{page-break-after:always;display:flex;justify-content:center;padding:8px 0}.pg:last-child{page-break-after:auto}img{max-width:100%;height:auto}</style></head><body data-prepline-print="orig">${imgsHtml}</body></html>`;
+  try{ window.__preplineLastOrigPrint = { html, pages: items.length }; }catch(e){}
+  printViaIframe(html);
+  return { ok:true, pages: items.length };
 }
+/** Print options: print uploaded original PT pages with Ref # (supplier + delivery) filled. */
+async function printOriginalsWithRefFilled(){
+  const n = Object.keys(originalPageImages || {}).reduce((a, d) => a + ((originalPageImages[d] || []).length), 0);
+  if (!n){
+    const msg = 'Upload the original production tool PDFs first (drop them with the preplist), then use “Print Original Production tools with REF# filled up”.';
+    try{ setStatus(msg, 'err'); }catch(e){}
+    try{ alert(msg); }catch(e){}
+    return { ok:false, reason:'no-pt-pdfs' };
+  }
+  const items = []; Object.keys(originalPageImages).forEach(d=>originalPageImages[d].forEach(e=>items.push({d, e})));
+  const urls = await Promise.all(items.map(x=>origComposed(x.e, x.d).catch(()=>x.e.dataUrl)));
+  const filledCount = items.reduce((a, x, i) => a + (urls[i] !== x.e.dataUrl ? 1 : 0), 0);
+  const imgsHtml = items.map((x,i)=>`<div class="pg" data-dish="${String(x.d).replace(/"/g,'&quot;')}" data-filled="${urls[i] !== x.e.dataUrl ? '1' : '0'}"><img src="${urls[i]}"></div>`).join('');
+  const title = 'Original production tools with REF# filled';
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${title}</title><style>body{margin:0}.pg{page-break-after:always;display:flex;justify-content:center;padding:8px 0}.pg:last-child{page-break-after:auto}img{max-width:100%;height:auto}</style></head><body data-prepline-print="orig-ref" data-filled-pages="${filledCount}">${imgsHtml}</body></html>`;
+  // Expose last preview HTML for Playwright / file:// smoke (print dialog still opens).
+  try{ window.__preplineLastOrigRefPrint = { html, filledCount, pages: items.length }; }catch(e){}
+  printViaIframe(html);
+  try{ setStatus(`Printing ${items.length} original page(s) with Ref # filled where a match was found.`, 'ok'); }catch(e){}
+  return { ok:true, pages: items.length, filledCount };
+}
+
 function prevOriginalPage(){ if (origViewerIndex>0){ origViewerIndex--; renderOriginalViewer(); } }
 function nextOriginalPage(){ if (origViewerIndex<origViewerImages.length-1){ origViewerIndex++; renderOriginalViewer(); } }
 function closeOriginalViewer(){
@@ -1422,375 +1711,42 @@ let methodCrops = {}; // dish name -> [{dataUrl, pageLabel}, ...] — just the c
 let originalImagesTruncated = false; // true once a save had to drop images to fit storage
 let viewMode = 'dish'; // 'dish' | 'section' | 'priority' | 'week' | 'order47' | 'recipes' | 'voice' | 'item'
 
-// ---------- persistent recipe database ----------
-// Upload once to build this; from then on the tool opens straight into the weekly
-// setup screen, no file needed. Stored in this browser via localStorage — export a
-// backup occasionally, since clearing browser data would wipe it.
-const DB_STORAGE_KEY = 'preplistDishDatabase_v1';
-let dishDatabase = {};      // { dishTitle: { items: [{task,qty,unit,section,baseCategory,flagged,stageNum}] } }
-let weeklySelection = {};   // { dishTitle: {include, pax, date} } — this week's picks, not persisted
+// ---------- uploads are session-only (4.8.35-r14) ----------
+// The recipe database feature is removed, and nothing from an upload (rows, original
+// page images, purchase orders) is written to this browser any more: files are used
+// on demand for this tab only. session-only.js clears anything older builds stored.
+const DB_STORAGE_KEY = 'preplistDishDatabase_v1';        // legacy key, only ever cleared
+const ONETIME_STORAGE_KEY = 'preplistOnetimeSession_v1'; // legacy key, only ever cleared
+const dishDatabase = {};    // kept empty for older code paths that still read it
+let weeklySelection = {};
 let blockedDays = new Set();   // weekday names the kitchen is closed (public holiday etc.) — prep auto-shifts off these
 let selectedRowIdx = new Set();   // ROWS indices currently ticked for a bulk "move to day" action
 let dishIncluded = {};   // dish name -> false if unticked in the preplist summary — excluded from every view/print/export
-let appMode = 'database';   // 'database' (upload/manage) | 'weekly' (pick dishes + generate)
-let toolMode = 'onetime';   // 'onetime' (classic — upload, sort, done, nothing saved) | 'database' (persistent, weekly reuse)
-let dbStorageOk = true;     // false if localStorage isn't available at all in this browser
-
-// Accepts anything (old backups, other tools' JSON, hand-edited files) and keeps only
-// entries the rest of the app can safely use; returns {db, kept, skipped}.
-function sanitizeDatabase(raw){
-  const db = {}; let kept = 0, skipped = 0;
-  const isObj = v => v && typeof v==='object' && !Array.isArray(v);
-  if (!isObj(raw)) return {db, kept, skipped: raw==null ? 0 : 1};
-  Object.keys(raw).forEach(dish=>{
-    if (dish==='__proto__' || dish==='constructor' || dish==='prototype') { skipped++; return; }
-    const entry = raw[dish];
-    if (!isObj(entry) || !Array.isArray(entry.items)) { skipped++; return; }
-    const items = [];
-    entry.items.forEach(it=>{
-      if (!isObj(it) || typeof it.task!=='string' || !it.task.trim()) return;
-      it.section = secLegacy(it.section); it.baseCategory = secLegacy(it.baseCategory);
-      const known = SECTIONS.includes(it.section);
-      const section = known ? it.section : 'Vegetables';
-      const clean = {task: it.task, qty: it.qty==null ? '' : it.qty, unit: it.unit==null ? '' : it.unit,
-        section, baseCategory: SECTIONS.includes(it.baseCategory) ? it.baseCategory : section,
-        flagged: known ? !!it.flagged : true, stageNum: Number.isFinite(it.stageNum) ? it.stageNum : 1};
-      if (Number.isFinite(it.pdfFixedTotal)) clean.pdfFixedTotal = it.pdfFixedTotal;
-      if (Number.isFinite(it.pdfBasePax) && it.pdfBasePax>0) clean.pdfBasePax = it.pdfBasePax;   // v3.2.2
-      ['srcSheet','srcType'].forEach(k=>{ if (typeof it[k]==='string') clean[k] = it[k]; });
-      if (Number.isFinite(it.srcSheetIdx)) clean.srcSheetIdx = it.srcSheetIdx;
-      if (Array.isArray(it.al)) clean.al = cleanTagList(it.al);   // v3.3: checked allergen tags
-      items.push(clean);
-    });
-    if (!items.length) { skipped++; return; }
-    db[dish] = {items, ...(Array.isArray(entry.al) ? {al: cleanTagList(entry.al)} : {})}; kept++;
-  });
-  return {db, kept, skipped};
+let appMode = 'database';   // single upload panel (no weekly generator any more)
+let toolMode = 'onetime';   // always one-time: upload, sort, done, nothing saved
+let dbStorageOk = true;
+function clearLegacyUploadStorage(){
+  [DB_STORAGE_KEY, ONETIME_STORAGE_KEY].forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
 }
-function loadDatabase(){
-  try{
-    const raw = localStorage.getItem(DB_STORAGE_KEY);
-    dishDatabase = raw ? sanitizeDatabase(JSON.parse(raw)).db : {};
-  } catch(e){ dishDatabase = {}; dbStorageOk = false; }
-}
-function saveDatabase(){
-  try{
-    localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(dishDatabase));
-    return true;
-  } catch(e){ dbStorageOk = false; return false; }
-}
-
-// ---------- one-time sort session auto-save ----------
-// Backs up the current preplist working state (not just the recipe database) so a
-// crashed tab or accidental reload doesn't lose an in-progress sort. Debounced so it
-// doesn't write to localStorage on every keystroke.
-const ONETIME_STORAGE_KEY = 'preplistOnetimeSession_v1';
-let onetimeSaveTimer = null;
-function saveOnetimeSession(){
-  if(!ROWS || ROWS.length === 0) return; // nothing real to back up yet — don't clobber a prior save
-  const base = {ROWS, leaderBySection, paxByDish, activeFilter, viewMode,
-    eventDayOverride, eventDateByDish, rosteredChefs, sourceInfo,
-    batching: (window.PreplineBatch && PreplineBatch.exportState) ? PreplineBatch.exportState() : null};
-  try{
-    // Try with the original-page images included first — they're the whole point of
-    // this feature, so only drop them if they genuinely don't fit.
-    localStorage.setItem(ONETIME_STORAGE_KEY, JSON.stringify({...base, originalPageImages, methodCrops}));
-    originalImagesTruncated = false;
-  }catch(e){
-    try{
-      localStorage.setItem(ONETIME_STORAGE_KEY, JSON.stringify(base));
-      originalImagesTruncated = true; // images still show for this browser tab, just won't survive a reload
-    }catch(e2){ /* storage completely full/unavailable — silently skip, nothing else in the app changes */ }
-  }
-}
-function scheduleOnetimeSave(){
-  clearTimeout(onetimeSaveTimer);
-  onetimeSaveTimer = setTimeout(saveOnetimeSession, 400);
-}
-function loadOnetimeSession(){
-  try{
-    const raw = localStorage.getItem(ONETIME_STORAGE_KEY);
-    if(!raw) return;
-    const s = JSON.parse(raw);
-    const isObj = v => v && typeof v==='object' && !Array.isArray(v);
-    const rowOk = r => r && typeof r==='object' && typeof r.dish==='string' && typeof r.task==='string'
-      && typeof r.section==='string';
-    // A list saved by another build may use a station this build doesn't have (e.g. a Pro custom
-    // station while Pro is off): keep the row, in its base section (or Vegetables), flagged.
-    if (isObj(s) && Array.isArray(s.ROWS)) s.ROWS.forEach(r=>{ if (r && typeof r==='object'){ r.section = secLegacy(r.section); r.baseCategory = secLegacy(r.baseCategory); } });
-    if (isObj(s) && isObj(s.leaderBySection) && s.leaderBySection['Big Jobs']!==undefined && s.leaderBySection['Starch']===undefined){ s.leaderBySection['Starch'] = s.leaderBySection['Big Jobs']; delete s.leaderBySection['Big Jobs']; }
-    const secOf = r => SECTIONS.includes(r.section) ? r.section : (SECTIONS.includes(r.baseCategory) ? r.baseCategory : 'Vegetables');
-    if(isObj(s) && Array.isArray(s.ROWS) && s.ROWS.length && s.ROWS.every(rowOk)){
-      ROWS = s.ROWS.map(r=>({dish:r.dish, task:r.task, qty:r.qty==null?'':r.qty, unit:r.unit==null?'':r.unit,
-        section:secOf(r), baseCategory:SECTIONS.includes(r.baseCategory)?r.baseCategory:secOf(r), flagged:!!r.flagged || !SECTIONS.includes(r.section), day:typeof r.day==='string'?r.day:'', dayReason:typeof r.dayReason==='string'?r.dayReason:'', stageNum:Number.isFinite(r.stageNum)?r.stageNum:1, prepCat:typeof r.prepCat==='string'?r.prepCat:'', leadDays:Number.isFinite(r.leadDays)?r.leadDays:null, prepSrc:typeof r.prepSrc==='string'?r.prepSrc:'', weekendShift:!!r.weekendShift,
-        // v3.2: a PDF row's fixed batch total must survive a reload too, or every PDF total turns into "set pax"
-        ...(Number.isFinite(r.pdfFixedTotal) ? {pdfFixedTotal:r.pdfFixedTotal} : {}),
-        // v3.2.2: the batch yield a PDF total was printed for (the base pax it scales from)
-        ...(Number.isFinite(r.pdfBasePax) && r.pdfBasePax>0 ? {pdfBasePax:r.pdfBasePax} : {}),
-        // v3.2: the original tab / PDF title each row came from (used to name Excel export tabs)
-        ...(typeof r.srcSheet==='string' ? {srcSheet:r.srcSheet} : {}),
-        ...(Number.isFinite(r.srcSheetIdx) ? {srcSheetIdx:r.srcSheetIdx} : {}),
-        ...(typeof r.srcType==='string' ? {srcType:r.srcType} : {})}));
-      leaderBySection = isObj(s.leaderBySection) ? s.leaderBySection : {};
-      SECTIONS.forEach(x=>{ if(typeof leaderBySection[x]!=='string') leaderBySection[x]=''; });
-      paxByDish = cleanPaxMap(s.paxByDish);
-      migratePdfBasePax(ROWS, paxByDish);
-      activeFilter = typeof s.activeFilter==='string' ? s.activeFilter : 'all';
-      viewMode = ['dish','section','priority','order','order47','week','recipes','voice','item','orig'].includes(s.viewMode) ? s.viewMode : 'dish';
-      eventDayOverride = isObj(s.eventDayOverride) ? s.eventDayOverride : {};
-      eventDateByDish = isObj(s.eventDateByDish) ? s.eventDateByDish : {};
-      rosteredChefs = isObj(s.rosteredChefs) ? s.rosteredChefs : {};
-      if (isObj(s.batching) && window.PreplineBatch) try{ PreplineBatch.loadState(s.batching); }catch(e){}
-      try{ if (window.PreplineUpgrades47) PreplineUpgrades47.learnSectionsFromRows(ROWS); }catch(e){}
-      sourceInfo = isObj(s.sourceInfo) ? s.sourceInfo : sourceInfo;
-      originalPageImages = {};
-      if (isObj(s.originalPageImages)){
-        const validDish = new Set(ROWS.map(r=>r.dish));
-        const okImg = v => isObj(v) && typeof v.dataUrl==='string' && v.dataUrl.startsWith('data:image/');
-        Object.keys(s.originalPageImages).forEach(dish=>{
-          if (!validDish.has(dish)) return;
-          const v = s.originalPageImages[dish];
-          const arr = Array.isArray(v) ? v : (okImg(v) ? [v] : []);   // tolerate an old single-image save from before this was a list
-          const clean = arr.filter(okImg).map(x=>Object.assign({dataUrl:x.dataUrl, pageLabel: typeof x.pageLabel==='string'?x.pageLabel:''}, Array.isArray(x.refRows)?{refRows:x.refRows, refBox:x.refBox, refScale:x.refScale}:{}));
-          if (clean.length) originalPageImages[dish] = clean;
-        });
-      }
-      methodCrops = {};
-      if (isObj(s.methodCrops)){
-        const validDish = new Set(ROWS.map(r=>r.dish));
-        const okImg = v => isObj(v) && typeof v.dataUrl==='string' && v.dataUrl.startsWith('data:image/');
-        Object.keys(s.methodCrops).forEach(dish=>{
-          if (!validDish.has(dish)) return;
-          const arr = Array.isArray(s.methodCrops[dish]) ? s.methodCrops[dish] : [];
-          const clean = arr.filter(okImg).map(x=>Object.assign({dataUrl:x.dataUrl, pageLabel: typeof x.pageLabel==='string'?x.pageLabel:''}, Array.isArray(x.refRows)?{refRows:x.refRows, refBox:x.refBox, refScale:x.refScale}:{}));
-          if (clean.length) methodCrops[dish] = clean;
-        });
-      }
-    }
-  }catch(e){ /* corrupted or unavailable — start fresh rather than crash */ }
-}
-function clearOnetimeSession(){
-  try{ localStorage.removeItem(ONETIME_STORAGE_KEY); }catch(e){}
-}
-// Snapshots whatever was just parsed into ROWS into the persistent database (per-pax
-// figures and stage only — no pax count or day, since those are entered fresh weekly),
-// then clears ROWS since the live view is driven by the weekly generator, not a raw upload.
-function commitRowsToDatabase(){
-  const dishes = [];
-  ROWS.forEach(r=>{ if (!dishes.includes(r.dish)) dishes.push(r.dish); });
-  dishes.forEach(dish=>{
-    const items = ROWS.filter(r=>r.dish===dish).map(r=>({
-      task:r.task, qty:r.qty, unit:r.unit, section:r.section,
-      baseCategory:r.baseCategory, flagged:r.flagged, stageNum:r.stageNum, prepCat:r.prepCat||"", leadDays:Number.isFinite(r.leadDays)?r.leadDays:null, prepSrc:r.prepSrc||"",
-      pdfFixedTotal:r.pdfFixedTotal, pdfBasePax:r.pdfBasePax, srcSheet:r.srcSheet, srcSheetIdx:r.srcSheetIdx, srcType:r.srcType,
-      ...(typeof alForTask==='function' && alForTask(r.task).confirmed ? {al: alForTask(r.task).tags.slice()} : {})   // v3.3: checked allergen tags
-    }));
-    dishDatabase[dish] = {items, ...(INGINFO.dishAl[dish] ? {al: INGINFO.dishAl[dish].slice()} : {})};
-    if (weeklySelection[dish]===undefined) weeklySelection[dish] = {include:true, pax:'', date:''};
-  });
-  saveDatabase();
-  ROWS = [];
-  return dishes.length;
-}
-function removeDishFromDatabase(encodedDish){
-  const dish = decodeURIComponent(encodedDish);
-  delete dishDatabase[dish];
-  delete weeklySelection[dish];
-  saveDatabase();
-  renderApp();
-}
-function clearDatabase(){
-  if (!confirm('Remove every dish from the saved recipe database? This cannot be undone (export a backup first if unsure).')) return;
-  dishDatabase = {}; weeklySelection = {};
-  saveDatabase();
-  appMode = 'database';
-  renderApp();
-}
-function exportDatabase(){
-  const blob = new Blob([JSON.stringify(dishDatabase, null, 1)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = 'preplist-recipe-database.json';
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  URL.revokeObjectURL(url);
-}
-function importDatabaseFile(file){
-  const reader = new FileReader();
-  reader.onload = ev => {
-    try{
-      const {db:incoming, kept, skipped} = sanitizeDatabase(JSON.parse(ev.target.result));
-      if (!kept){ setStatus('That file has no usable dishes in it — is it a database export from this tool?', 'err'); return; }
-      Object.keys(incoming).forEach(dish=>{
-        dishDatabase[dish] = incoming[dish];
-        if (weeklySelection[dish]===undefined) weeklySelection[dish] = {include:true, pax:'', date:''};
-      });
-      saveDatabase();
-      setStatus('Imported '+kept+' dish(es) into your recipe database.'+(skipped?' Skipped '+skipped+' entr'+(skipped===1?'y':'ies')+' that could not be read.':''), 'ok');
-      appMode = 'weekly';
-      renderApp();
-    } catch(e){
-      setStatus('Could not read that backup file — is it a database export from this tool?', 'err');
-    }
-  };
-  reader.readAsText(file);
-}
-// Builds this week's live ROWS from the database + whatever pax/date was entered per
-// dish, then hands off to the exact same rendering the tool always uses.
-function setWeeklyStatus(msg, cls){
-  const el = document.getElementById('weeklyStatusMsg');
-  if (el){ el.textContent = msg; el.className = 'status' + (cls ? ' '+cls : ''); }
-}
-function generateWeekly(){
-  ROWS = []; paxByDish = {}; eventDayOverride = {}; eventDateByDish = {}; originalPageImages = {}; methodCrops = {};
-  let includedCount = 0;
-  Object.keys(dishDatabase).forEach(dish=>{
-    const sel = weeklySelection[dish];
-    if (!sel || !sel.include) return;
-    includedCount++;
-    if (sel.date){
-      const jsDay = new Date(sel.date+'T00:00:00').getDay(); // 0=Sun..6=Sat
-      eventDayOverride[dish] = WEEKDAYS[(jsDay+6)%7]; // convert to Monday-first
-      // sel.date is an ISO yyyy-mm-dd (from a date input) — reformat to the same
-      // dd/mm/yyyy the production-tool PDFs use, so the reference line reads consistently
-      // regardless of which source the dish came from.
-      const [yy,mm,dd] = sel.date.split('-');
-      eventDateByDish[dish] = `${dd}/${mm}/${yy}`;
-    }
-    const selPax = parsePaxInput(sel.pax);
-    if (selPax.ok && selPax.n!==undefined) paxByDish[dish] = selPax.n;
-    const eventDay = getEventDay(dish);
-    dishDatabase[dish].items.forEach(it=>{
-      const pinf = it.prepCat !== undefined ? {prepCat:it.prepCat||'', leadDays:Number.isFinite(it.leadDays)?it.leadDays:null, prepSrc:it.prepSrc||'', weekendShift:!!it.weekendShift} : prepInfoFor(it.task, null, it.section);
-      const _pi = eventDay ? prepStartDayInfo(eventDay, {stageNum:it.stageNum, leadDays:pinf.leadDays, weekendShift:!!pinf.weekendShift, prepCat:pinf.prepCat}) : {day:'',reason:''};
-      const day = _pi.day || '';
-      ROWS.push({dish, task:it.task, qty:it.qty, unit:it.unit, section:it.section,
-        baseCategory:it.baseCategory, flagged:it.flagged, day, dayReason:_pi.reason||'', stageNum:it.stageNum, ...pinf,
-        pdfFixedTotal:it.pdfFixedTotal, srcSheet:it.srcSheet, srcSheetIdx:it.srcSheetIdx, srcType:it.srcType,
-        ...(Number.isFinite(it.pdfBasePax) ? {pdfBasePax:it.pdfBasePax} : {})});
-    });
-    // v3.2.2: a PDF dish with no pax picked this week starts at its printed yield
-    if (paxByDish[dish]===undefined){
-      const b = dishDatabase[dish].items.find(it=>Number.isFinite(it.pdfBasePax) && it.pdfBasePax>0);
-      if (b) paxByDish[dish] = b.pdfBasePax;
-    }
-  });
-  if (includedCount===0){ setWeeklyStatus('Tick at least one dish to generate this week\'s preplist.', 'err'); return; }
-  sourceInfo = {name: 'Recipe database — '+includedCount+' dish(es) selected this week', loadedAt: new Date()};
-  viewMode = 'dish';
-  setWeeklyStatus('Generated this week\'s preplist for '+includedCount+' dish(es).', 'ok');
-  try{ afterRowsLoaded47({name:'weekly'}); }catch(e){}
-  renderApp();
-}
-
-function setWeeklyPax(encodedDish, val, el){
-  const dish = decodeURIComponent(encodedDish);
-  if (!weeklySelection[dish]) weeklySelection[dish] = {include:true, pax:'', date:''};
-  const p = parsePaxInput(val);
-  if (el) el.classList.toggle('pax-invalid', !p.ok);
-  if (!p.ok) return;
-  weeklySelection[dish].pax = p.n===undefined ? '' : String(p.n);
-  // v3.2.2: already generated this week? rescale the live list straight away
-  if (ROWS.some(r=>r.dish===dish)){ storePax(dish, p.n); render(); }
-}
-function setWeeklyDate(encodedDish, val){
-  const dish = decodeURIComponent(encodedDish);
-  if (!weeklySelection[dish]) weeklySelection[dish] = {include:true, pax:'', date:''};
-  weeklySelection[dish].date = val;
-}
-function toggleWeeklyInclude(encodedDish, checked){
-  const dish = decodeURIComponent(encodedDish);
-  if (!weeklySelection[dish]) weeklySelection[dish] = {include:true, pax:'', date:''};
-  weeklySelection[dish].include = checked;
-}
-function renderWeeklyPanel(){
-  const list = document.getElementById('weeklyDishList');
-  const dishes = Object.keys(dishDatabase).sort((a,b)=>cleanDishName(a).localeCompare(cleanDishName(b)));
-  if (dishes.length===0){
-    list.innerHTML = '<div class="empty"><div class="big">No dishes in your database yet</div>Add some from "Manage database" above.</div>';
-    return;
-  }
-  list.innerHTML = `<div class="section-table-wrap">
-    <table><thead><tr>
-      <th style="width:6%"></th>
-      <th style="width:34%">Dish</th>
-      <th style="width:20%">Pax</th>
-      <th style="width:24%">Event date</th>
-      <th style="width:16%"></th>
-    </tr></thead><tbody>
-    ${dishes.map(dish=>{
-      const sel = weeklySelection[dish] || {include:true, pax:'', date:''};
-      const enc = encName(dish);
-      const taskCount = dishDatabase[dish].items.length;
-      return `<tr>
-        <td><input type="checkbox" ${sel.include?'checked':''} onchange="toggleWeeklyInclude('${enc}', this.checked)"></td>
-        <td class="task">${escapeHtml(cleanDishName(dish))}<div class="dish" style="margin-top:2px;">${taskCount} tasks saved</div></td>
-        <td><input type="text" inputmode="decimal" class="leader-input" style="width:90px;" placeholder="pax" value="${escapeHtml(String(sel.pax||''))}" oninput="setWeeklyPax('${enc}', this.value, this)"></td>
-        <td><input type="date" class="leader-input" value="${sel.date||''}" onchange="setWeeklyDate('${enc}', this.value)"></td>
-        <td><button class="ghost" onclick="removeDishFromDatabase('${enc}')" type="button" style="color:var(--prot);">Remove</button></td>
-      </tr>`;
-    }).join('')}
-    </tbody></table>
-  </div>`;
-}
-function setToolMode(m){
-  toolMode = m;
-  renderApp();
-}
+function saveOnetimeSession(){ /* r14: session-only — never persisted */ }
+function scheduleOnetimeSave(){ /* r14: session-only — never persisted */ }
+function loadOnetimeSession(){ clearLegacyUploadStorage(); }
+function clearOnetimeSession(){ clearLegacyUploadStorage(); }
+function setToolMode(m){ toolMode = 'onetime'; renderApp(); }
 function renderModeToggle(){
-  const hasDb = Object.keys(dishDatabase).length > 0;
-  const toggle = document.getElementById('toolModeToggle');
-  toggle.innerHTML = `
-    <button class="${toolMode==='onetime'?'':'secondary'}" onclick="setToolMode('onetime')" type="button">One-time sort</button>
-    <button class="${toolMode==='database'?'':'secondary'}" onclick="setToolMode('database')" type="button">Recipe database${hasDb?' ('+Object.keys(dishDatabase).length+' dishes saved)':''}</button>
-  `;
-  const sub = document.getElementById('mastheadSub');
-  sub.textContent = toolMode==='onetime'
-    ? 'One-time sort: upload a workbook and it sorts immediately — nothing is saved for next time.'
-    : 'Recipe database: upload once, then every week just pick dishes, enter pax and a date, and hit Generate — no re-uploading.';
   const dbTitle = document.getElementById('dbPanelTitle');
   const hint = document.getElementById('dropzoneHint');
   const parseBtn = document.getElementById('parsePasteBtn');
-  if (toolMode==='onetime'){
-    dbTitle.textContent = 'Load a preplist';
-    hint.textContent = 'Every tab in the workbook is read as one dish — nothing is skipped. Nothing is saved after you close this tab.';
-    parseBtn.textContent = 'Sort pasted rows';
-  } else {
-    dbTitle.textContent = hasDb ? 'Manage recipe database' : 'Build your recipe database';
-    hint.textContent = 'Every tab in the workbook is read as one dish. Uploading adds these dishes to your saved database — do this once per dish, or again any time you want to add more.';
-    parseBtn.textContent = 'Add to database';
-  }
+  if (dbTitle) dbTitle.textContent = 'Load a preplist';
+  if (hint) hint.textContent = 'Every tab in a workbook is read as one dish; production tool PDFs are read from each dish\'s front page. Files are used for this session only and are never saved.';
+  if (parseBtn) parseBtn.textContent = 'Sort pasted rows';
 }
 function renderApp(){
-  scheduleOnetimeSave();
-  const hasDb = Object.keys(dishDatabase).length > 0;
+  toolMode = 'onetime';
+  if (viewMode==='recipes') viewMode = 'dish';
   renderModeToggle();
   const dbPanel = document.getElementById('dbPanel');
-  const weeklyPanel = document.getElementById('weeklyPanel');
-  const dbManageRow = document.getElementById('dbManageRow');
-  const backLink = document.getElementById('backToWeeklyLink');
-
-  if (toolMode==='onetime'){
-    dbPanel.style.display = 'block';
-    weeklyPanel.style.display = 'none';
-    dbManageRow.style.display = 'none';
-    backLink.style.display = 'none';
-  } else {
-    dbManageRow.style.display = hasDb ? 'flex' : 'none';
-    if (hasDb){
-      const dishCount = Object.keys(dishDatabase).length;
-      const taskCount = Object.values(dishDatabase).reduce((s,d)=>s+d.items.length,0);
-      document.getElementById('dbCountMeta').textContent = dishCount+' dishes saved ('+taskCount+' tasks) in your recipe database.';
-    }
-    if (appMode==='weekly' && hasDb){
-      dbPanel.style.display = 'none';
-      weeklyPanel.style.display = 'block';
-      renderWeeklyPanel();
-    } else {
-      dbPanel.style.display = 'block';
-      weeklyPanel.style.display = 'none';
-      backLink.style.display = hasDb ? 'inline' : 'none';
-    }
-  }
+  if (dbPanel) dbPanel.style.display = 'block';
   render();
 }
 
@@ -3544,7 +3500,7 @@ function routeFiles(fileList, opts){
 // Good matches show the supplier + PO; weak ones are marked "check"; none are flagged.
 const PO_KEY = 'prepline.pos.v1';
 let POS = (function(){ try{ return JSON.parse(localStorage.getItem(PO_KEY)||'[]') || []; }catch(e){ return []; } })();
-function savePOs(){ try{ localStorage.setItem(PO_KEY, JSON.stringify(POS)); }catch(e){} poMatchCache = null; if (typeof syncPoCol==='function') syncPoCol(); }
+function savePOs(){ try{ localStorage.setItem(PO_KEY, JSON.stringify(POS)); }catch(e){} poMatchCache = null; try{ Object.keys(origCompCache).forEach(k=>delete origCompCache[k]); }catch(e){} if (typeof syncPoCol==='function') syncPoCol(); }
 function clearPOs(){ POS = []; savePOs(); render(); setStatus('Purchase orders cleared.', 'ok'); }
 function poLines(items){
   const rows = [];
@@ -3597,20 +3553,199 @@ function parsePoPages(pagesItems, fileName){
   po.items.forEach(it=>{ it.supplier = it.supplier.replace(/\s+/g,' ').trim(); it.desc = it.desc.replace(/^\d{6,10}\s+/,'').replace(/\s+/g,' ').trim(); });
   return po;
 }
-// --- name matching
-const PO_STOP = new Set('pb bch bun bunch pun punnet ctn carton ea each pk pack packet box bag tub tin can jar btl bottle per x and the of with in fresh frozen tip top krio krush masterfoods canister sub item add to bs placeholder name peeled'.split(' '));
-function poSingular(w){ return w.length > 4 && /ies$/.test(w) ? w.slice(0,-3)+'y' : (w.length > 3 && /(ss)$/.test(w) ? w : (w.length > 3 && /s$/.test(w) ? w.slice(0,-1) : w)); }
-// Confirmed equivalents: River Mint is mint (confirmed by the kitchen).
-const PO_SYNONYMS = [[/\briver\s+mint\b/g, 'mint']];
+// --- name matching (4.8.35-r16 / 2027.1.2): brand/variety-tolerant on the SAME
+// ingredient (Lebanese vs telegraph cucumber, Vannella vs Lemnos feta). Different
+// products that only share a word stay blocked. Date windows unchanged.
+const PO_STOP = new Set(('pb bch bun bunch pun punnet ctn carton ea each pk pack packet box bag tub tin can jar btl bottle per x and the of with in for from into onto fresh frozen tip top krio krush masterfoods masterfood mfoods canister sub item add to bs placeholder name peeled diced sliced chopped minced grated washed cleaned trimmed portioned portions portion wholemeal organic natural plain cooked cooking raw whole fine large small baby prs pfd kg k g gm grams kilograms ml l lt ltr litres liters pcs pc size grade premium select extra sauteed saute roasted poached blanched fried grilled baked boiled steamed confit puree pureed leaves leaf tendril tendrils sprout sprouts gx pld pkd packed approx approximately opened open picked pitted skinless crispy crunchy mini approx catalogue catalog needs added information info company co ltd pty limited inc australia australian aus oz nfc fd freeze stick sticks block bagged shaved root farm supreme garden spoon valley yarra heng kikkoman pasteles trumps sandhurst olsson olssons allowrie cottees cottee peerless juliannes lemnos mckenzie mckenzies mckenzy garlicious ravifruit boiron ottogi mizkan tasman bidfood pura jfc kobayashi birch waite mcilhenny bundaberg cornwell cornwells alto superfood lkk hac sz up ups out dried flake flakes navel viola zest vannella vanella malfoy').split(' ').filter(Boolean));
+function poSingular(w){
+  // 4.8.35-r15: universal plurals — oysters→oyster, tomatoes→tomato, berries→berry.
+  // Do not rewrite brand-like -ies names (McKenzies) — poTokEq also compares raw forms.
+  if (!w) return w;
+  if (w.length > 5 && /ies$/.test(w) && !/(zies|gies|kies)$/.test(w)) return w.slice(0,-3)+'y';
+  if (w.length > 4 && /oes$/.test(w)) return w.slice(0,-2); // tomatoes → tomato
+  if (w.length > 3 && /(ss|us|is)$/.test(w)) return w;
+  if (w.length > 3 && /s$/.test(w)) return w.slice(0,-1);
+  return w;
+}
+// Phrase synonyms first (longer first), then token aliases in poTokens.
+// Spring onion / scallion / green onion are NOT shallots (AU kitchen).
+const PO_SYNONYMS = [
+  [/\briver\s*mints?\b/g, 'mint'],
+  [/\bwarrigal\s+greens?\b/g, 'warrigal'],
+  [/\bsnow\s+peas?(?:\s+(?:tendril|shoot|leaf|leaves|sprout)s?)?/g, 'snowpea'],
+  [/\bsugarsnaps?(?:\s+peas?)?\b/g, 'sugarsnap'],
+  [/\bsugar\s+snaps?(?:\s+peas?)?\b/g, 'sugarsnap'],
+  [/\bgoat'?s?\s+cheese\b/g, 'goatcheese'],
+  [/\bmicroherbs?\b/g, 'micro'],
+  [/\bextra\s+virgin\b/g, ' '],
+  [/\bvirgin\b/g, ' '],
+  [/\bpambula\s+oysters?\b/g, 'oyster pambula'],
+  [/\boysters?\s+pambula\b/g, 'oyster pambula'],
+  [/\bbell\s+peppers?\b/g, 'capsicum'],
+  [/\bgreen\s+onions?\b/g, 'springonion'],
+  [/\bspring\s+onions?\b/g, 'springonion'],
+  [/\bscallions?\b/g, 'springonion'],
+  [/\bcourgettes?\b/g, 'zucchini'],
+  [/\baubergines?\b/g, 'eggplant'],
+  [/\bcilantro\b/g, 'coriander'],
+  [/\barugula\b/g, 'rocket'],
+  [/\bshrimps?\b/g, 'prawn'],
+  [/\bgarbanzo(?:\s+beans?)?\b/g, 'chickpea'],
+  [/\bchile(?:s)?\b/g, 'chilli'],
+  [/\bchiles?\b/g, 'chilli'],
+  [/\bchilies\b/g, 'chilli'],
+  [/\bhoi\s*sins?\b/g, 'hoisin'],
+  [/\bhoisins?\b/g, 'hoisin'],
+  [/\beschallots?\b/g, 'shallot'],
+  [/\beschalots?\b/g, 'shallot'],
+  [/\bflat\s*-?\s*leaf\s+parsley\b/g, 'parsley'],
+  [/\bflatleaf\s+parsley\b/g, 'parsley'],
+  [/\bitalian\s+parsley\b/g, 'parsley'],
+  [/\bcontinental\s+parsley\b/g, 'parsley'],
+  [/\bparsley\s+continental\b/g, 'parsley'],
+  [/\bparsley\s+flat\s*-?\s*leaf\b/g, 'parsley'],
+  [/\bworcestershire\b/g, 'worcester'],
+  [/\bcreme\s*fraiche\b/g, 'cremefraiche'],
+  [/\bcr[eè]me\s*fra[iî]che\b/g, 'cremefraiche'],
+  [/\bmayonnaises?\b/g, 'mayo'],
+  [/\bmayos?\b/g, 'mayo'],
+  [/\bfreeze\s*-?\s*dried\b/g, 'freezedried'],
+  [/\bfreezedried\b/g, 'freezedried'],
+  [/\bpin\s*-?\s*boned?\b/g, 'pinbone'],
+  [/\bpinbones?\b/g, 'pinbone'],
+  [/\bskin\s*off\b/g, 'skinless'],
+  [/\bmustard\s*seeds?\b/g, 'mustardseed'],
+  [/\bmustardseeds?\b/g, 'mustardseed'],
+  [/\bfinger\s*limes?\b/g, 'fingerlime'],
+  [/\bfingerlimes?\b/g, 'fingerlime'],
+  [/\bbay\s*leaves\b/g, 'bayleaf'],
+  [/\bbay\s*leaf\b/g, 'bayleaf'],
+  [/\bbayleaves\b/g, 'bayleaf'],
+  [/\bbayleaf\b/g, 'bayleaf'],
+  [/\bagar\s*agar\b/g, 'agar'],
+  [/\bvol\s*-?\s*au\s*-?\s*vents?\b/g, 'volauvent'],
+  [/\bvolauvents?\b/g, 'volauvent'],
+  [/\brice\s+paper\s+rolls?\b/g, 'rpr'],
+  [/\bgherkins?\b/g, 'cornichon'],
+  [/\bcelery\s+root\b/g, 'celeriac'],
+  [/\bcoulis\b/g, 'puree'],
+  [/\bpumpkin\s+kernels?\b/g, 'pepita pumpkin'],
+  [/\bpumpkin\s+seeds?\b/g, 'pepita pumpkin'],
+  [/\bfigjam\b/g, 'fig jam'],
+  [/\bbiocheese\b/g, 'bio cheese'],
+  [/\bcremefraiche\b/g, 'cremefraiche'],
+  [/\bsweet\s+potatoes\b/g, 'sweetpotato'],
+  [/\bsweet\s+potatos?\b/g, 'sweetpotato'],
+  [/\boyster\s+mushrooms?\b/g, 'oystermushroom'],
+  [/\bmushrooms?\s+oyster\b/g, 'oystermushroom'],
+  [/\bcherry\s+tomatoes\b/g, 'tomato cherry'],
+  [/\bcherry\s+tomatos?\b/g, 'tomato cherry'],
+  [/\bgrape\s+tomatoes\b/g, 'tomato grape'],
+  [/\blime\s+fingers?\b/g, 'fingerlime'],
+  [/\bfinger\s+limes?\b/g, 'fingerlime'],
+  [/\bkaffir\s+limes?\b/g, 'lime kaffir'],
+  [/\bmakrut\s+limes?\b/g, 'lime kaffir'],
+  [/\bcavolo\s+nero\b/g, 'kale tuscan'],
+  [/\btuscan\s+kale\b/g, 'kale tuscan'],
+  [/\boak\s*-?\s*leaf\b/g, 'oakleaf'],
+  [/\bmixed\s+leaf\b/g, 'lettuce mesclun'],
+  [/\bmixed\s+leaves\b/g, 'lettuce mesclun'],
+  [/\bmesclun\b/g, 'lettuce mesclun'],
+  [/\bbaby\s+cos\b/g, 'cos'],
+  [/\bdutch\s+cream\b/g, 'dutchcream'],
+  [/\bpink\s+lady\b/g, 'pinklady'],
+  [/\bgranny\s+smith\b/g, 'grannysmith'],
+  [/\bswiss\s+brown\b/g, 'swissbrown'],
+  [/\bbird\s*-?\s*eyes?\b/g, 'birdseye'],
+  [/\bvietnamese\s+mints?\b/g, 'mint vietnamese'],
+  [/\bthai\s+basils?\b/g, 'basil thai'],
+  [/\bbeetroots?\b/g, 'beetroot'],
+];
+const PO_ABBREV = [
+  [/\brpr\b/g, 'rpr'],
+  [/\bchk\b/g, 'chicken'],
+  [/\bteri\b/g, 'teriyaki'],
+  [/\btery\b/g, 'teriyaki'],
+  [/\bcuc\b/g, 'cucumber'],
+  [/\bveg\b/g, 'vegetable'],
+  [/\bgf\b/g, 'gluten free'],
+  [/\bpld\b/g, 'peeled'],
+  [/\bpkd\b/g, 'packed'],
+  [/\bbch\b/g, 'bunch'],
+  [/\bpun\b/g, 'punnet'],
+];
+const PO_TOKEN_ALIASES = {
+  shrimp:'prawn', shrimps:'prawn',
+  cilantro:'coriander',
+  aubergine:'eggplant', aubergines:'eggplant',
+  courgette:'zucchini', courgettes:'zucchini',
+  arugula:'rocket',
+  garbanzo:'chickpea', garbanzos:'chickpea',
+  chile:'chilli', chiles:'chilli', chili:'chilli', chilies:'chilli', chillies:'chilli',
+  scallion:'springonion', scallions:'springonion',
+  eschallot:'shallot', eschalots:'shallot', eschalot:'shallot', eschalots:'shallot',
+  fetta:'feta',
+  xanthum:'xanthan',
+  shitake:'shiitake',
+  smokey:'smoked',
+  worcestershire:'worcester',
+  mayonnaise:'mayo', mayonnaises:'mayo',
+  gherkin:'cornichon', gherkins:'cornichon',
+  caviar:'roe',
+  kernel:'seed', kernels:'seed',
+  tamari:'soy',
+  vege:'vegetable', veggies:'vegetable',
+  vegetarian:'vegetable',
+  ups:'up',
+};
+// Bound phrases: one side has the full compound, the other has only the generic half → no match.
+// Distinguisher is the first word (or the listed token) that must be present on both sides.
+const PO_BOUNDS = [
+  ['coconut', 'milk'],
+  ['almond', 'milk'],
+  ['soy', 'milk'],
+  ['oat', 'milk'],
+  ['rice', 'milk'],
+  ['butter', 'bean'],
+  ['peanut', 'butter'],
+  ['peanut', 'oil'],
+  ['sesame', 'oil'],
+  ['olive', 'oil'],
+  ['fish', 'sauce'],
+  ['soy', 'sauce'],
+  ['ice', 'cream'],
+  ['cream', 'cheese'],
+  ['mustard', 'pickle'],
+  ['mustard', 'green'],
+  ['mustard', 'seed'],
+  ['sugar', 'snap'],
+  ['sugarsnap', 'pea'],
+  ['green', 'pea'],
+  ['rice', 'flour'],
+  ['sweet', 'potato'],
+  ['springonion', ''], // spring onion must not equal shallot — handled by not aliasing
+];
 function poTokens(name){
+  // Keyword normalise for ALL items — strip supplier codes, units, prep words,
+  // punctuation, brands; expand abbrevs & synonyms; keep core ingredient nouns.
   let t = String(name||'').toLowerCase();
-  t = t.replace(/\s+-\s+[^-]*$/, ' ');                               // " - Supplier" tail on production-tool names
+  // Supplier tails (" - Lemnos") are brands already in PO_STOP, so they drop
+  // at the stop-word filter. Do not strip the dash-tail wholesale, or ingredient
+  // words after a dash ("Figs - Baby Marinated") are lost.
   t = t.replace(/^\d{6,10}\s+/, ' ');                                // GL / category code
-  PO_SYNONYMS.forEach(([re, to])=>{ t = t.replace(re, to); });          // confirmed same item (kitchen name -> PO name)
-  t = t.replace(/\(\s*[^)]*\)/g, ' ');                               // (12), (Crinkle Chips), (SUB)
+  t = t.replace(/\b(prs|pfd|pb|bch|placeholder name[^.]*|add item to bs|needs to be added to catalogue)\b/g, ' ');
+  PO_SYNONYMS.forEach(([re, to])=>{ t = t.replace(re, to); });
+  PO_ABBREV.forEach(([re, to])=>{ t = t.replace(re, to); });
+  t = t.replace(/\(\s*[^)]*\)/g, ' ');                               // (Kg), (SUB), (12)
   t = t.replace(/\b\d+(\.\d+)?\s*(x\s*\d+(\.\d+)?)?\s*(kg|k|g|gm|grams?|kilograms?|ml|l|lt|ltr|litres?|liters?|ea|each|pc|pcs|per)?\b/g, ' ');
+  t = t.replace(/\b\d+\s*g\s*x\s*\d+\b/g, ' ');
+  t = t.replace(/\b\d+(\.\d+)?\s*x\s*\d+(\.\d+)?\b/g, ' ');
+  t = t.replace(/\bgx\b/g, ' ');
   t = t.replace(/[^a-z\s]/g, ' ');
-  return [...new Set(t.split(/\s+/).filter(w=>w.length>=2 && !PO_STOP.has(w)).map(poSingular))];
+  return [...new Set(t.split(/\s+/).filter(w=>w.length>=2 && !PO_STOP.has(w)).map(w=>{
+    const s = poSingular(w);
+    return PO_TOKEN_ALIASES[s] || PO_TOKEN_ALIASES[w] || s;
+  }))];
 }
 function poLev1(a, b){   // true if edit distance <= 1
   if (Math.abs(a.length-b.length) > 1) return false;
@@ -3622,31 +3757,265 @@ function poLev1(a, b){   // true if edit distance <= 1
   }
   return e + (a.length-i) + (b.length-j) <= 1;
 }
-function poTokEq(a, b){ return a===b || (a.length>=4 && b.length>=4 && (a.startsWith(b) || b.startsWith(a))) || (a.length>=5 && b.length>=5 && poLev1(a,b)); }
-// Generic words (herb, micro, sauce, gluten free ...) count for little: "Herb Chives" is not "Herb Mint".
-const PO_GENERIC = new Set('herb micro sauce gluten free sliced slice pickle pickled green red white black whole wholemeal mix mixed fine large small baby raw cooked plain natural organic'.split(' '));
+function poTokEq(a, b){
+  // exact, singular, short⊂long stem (min 4 so pea≠pear), edit-1 (min 4 so fetta=feta)
+  if (!a || !b) return false;
+  if (a === b) return true;
+  const sa = poSingular(a), sb = poSingular(b);
+  if (sa === sb || sa === b || a === sb) return true;
+  function prefix(x, y){
+    if (!x || !y) return false;
+    const s = x.length <= y.length ? x : y, l = x.length <= y.length ? y : x;
+    return s.length >= 4 && l.startsWith(s) && l.length <= s.length + 4;
+  }
+  if (prefix(a, b) || prefix(sa, sb) || prefix(sa, b) || prefix(a, sb)) return true;
+  function lev(x, y){ return x && y && x.length >= 4 && y.length >= 4 && poLev1(x, y); }
+  if (lev(a, b) || lev(sa, sb) || lev(sa, b) || lev(a, sb)) return true;
+  return false;
+}
+// Generic words count for little: "Herb Chives" is not "Herb Mint".
+const PO_GENERIC = new Set('herb micro sauce gluten free sliced slice red white black whole wholemeal mix mixed fine large small baby raw cooked plain natural organic oil salt sugar water ice cream milk flour bread juice paste powder cream butter egg eggs kitchen juliannes julianne gum spice seasoning zest rind sweet navel cheese fish seafood meat poultry'.split(' '));
 function poW(t){ return PO_GENERIC.has(t) ? 0.25 : 1; }
-function poScore(A, B){
-  if (!A.length || !B.length) return 0;
+function poHasPair(toks, d, g){
+  return toks.some(x=>poTokEq(x, d)) && toks.some(x=>poTokEq(x, g));
+}
+function poBoundBlock(A, B){
+  // True when a compound on one side would be wrongly matched by its generic half
+  // on the other (coconut milk ≠ milk) or two different compounds share a half
+  // (peanut oil ≠ peanut butter; sesame oil ≠ olive oil).
+  const fullA = [], fullB = [];
+  for (const [d, g] of PO_BOUNDS){
+    if (!g) continue;
+    const a = poHasPair(A, d, g), b = poHasPair(B, d, g);
+    if (a) fullA.push([d, g]);
+    if (b) fullB.push([d, g]);
+    if (a && b) continue;
+    const hasD_A = A.some(x=>poTokEq(x, d)), hasD_B = B.some(x=>poTokEq(x, d));
+    const hasG_A = A.some(x=>poTokEq(x, g)), hasG_B = B.some(x=>poTokEq(x, g));
+    if (a && hasG_B && !hasD_B) return true;
+    if (b && hasG_A && !hasD_A) return true;
+  }
+  for (const [d1, g1] of fullA){
+    for (const [d2, g2] of fullB){
+      if (poTokEq(d1, d2) && poTokEq(g1, g2)) continue; // same compound
+      if (poTokEq(d1, d2) || poTokEq(g1, g2)) return true; // shared half, different other
+    }
+  }
+  return false;
+}
+// Produce / ingredient heads — the "same item" noun. Varieties of these may differ.
+const PO_HEADS = new Set(('cucumber tomato lettuce onion shallot springonion capsicum pepper potato sweetpotato apple pear lemon lime fingerlime orange mandarin grapefruit radish daikon cabbage kale beetroot carrot mushroom shiitake oystermushroom chilli basil mint coriander parsley dill chive tarragon chervil thyme rosemary oregano sage spinach rocket celery garlic ginger avocado pumpkin zucchini eggplant broccoli broccolini cauliflower asparagus leek fennel pea sugarsnap snowpea chickpea corn bean fig olive feta goatcheese parmesan mozzarella ricotta cheddar yoghurt yogurt creamfraiche mayo hoisin soy worcester wasabi salmon prawn oyster chicken beef lamb pork duck fish tuna beef pork rice noodle flour salt sugar honey maple vinegar oil sesame peanut coconut almond').split(' ').filter(Boolean));
+// Cultivar, colour, origin, grade, style — same ingredient, different wording.
+const PO_VARIETY = new Set(('lebanese telegraph continental lebanese persian cherry grape truss roma heirloom oxheart vine plum beefsteak cocktail cos iceberg butter oak oakleaf mesclun mignonette coral gem butterhead spanish chat kipfler desiree sebago pontiac nadine dutch dutchcream cream grannysmith fuji gala pinklady jazz braeburn packham beurre bosc corella william navel valencia blood meyer kaffir makrut breakfast french savoy wombok napa tuscan cavolo nero golden candy chioggia dutch heirloom nantes button swiss swissbrown field cup porcini enoki shimeji birdseye bird long jalapeno habanero serrano cayenne thai vietnamese italian french curly flat continental green yellow orange purple gold bronze pink king atlantic tasman heritage heritage medjool deicy desiree royal gala sunburst sunrise byron merimbula mooloolaba girraween').split(' ').filter(Boolean));
+// Anatomical cuts: same animal/fish, different piece — clash only when BOTH sides name a cut.
+const PO_CUTS = new Set(('breast thigh wing liver kidney heart mince fillet tenderloin schnitzel drumstick maryland').split(' ').filter(Boolean));
+// Process / form that makes a different product (one-sided is enough: pickled ≠ fresh, roe ≠ fillet).
+const PO_PROCESS = new Set(('roe caviar pickle pickled marinated cured smoked jam relish chutney paste pate parfait terrine sausage bacon ham puree gel dressing stock dashi').split(' ').filter(Boolean));
+
+function poIsHead(t){
+  if (!t) return false;
+  const s = poSingular(t);
+  return PO_HEADS.has(t) || PO_HEADS.has(s);
+}
+function poIsVariety(t){
+  if (!t) return false;
+  return PO_VARIETY.has(t) || PO_VARIETY.has(poSingular(t));
+}
+function poIsCut(t){
+  if (!t) return false;
+  return PO_CUTS.has(t) || PO_CUTS.has(poSingular(t));
+}
+function poIsProcess(t){
+  if (!t) return false;
+  return PO_PROCESS.has(t) || PO_PROCESS.has(poSingular(t));
+}
+function poIsProductDiff(t){ return poIsCut(t) || poIsProcess(t); }
+function poSharedHeads(cA, cB){
+  return cA.filter(a => poIsHead(a) && cB.some(b => poTokEq(a, b) && poIsHead(b)));
+}
+function poLeftoverVarietyOk(toks){
+  // Leftovers may be variety, colour/generic, or an unknown word (likely a brand).
+  // Not another ingredient head, and not a process or cut that changes the product.
+  return toks.every(t => {
+    if (poIsVariety(t) || PO_GENERIC.has(t)) return true;
+    if (poIsProcess(t) || poIsCut(t) || poIsHead(t)) return false;
+    return true;
+  });
+}
+function poLeftoverExactOk(toks){
+  // For subset/"exact" boost: leftover may be variety, brand, or a cut (more specific,
+  // same product). An extra head or a process word means a different product.
+  return toks.every(t => {
+    if (poIsVariety(t) || PO_GENERIC.has(t) || poIsCut(t)) return true;
+    if (poIsProcess(t) || poIsHead(t)) return false;
+    return true;
+  });
+}
+function poVarietyCompatible(cA, cB){
+  // Same core ingredient, leftover words are only brand / variety / descriptor.
+  const heads = poSharedHeads(cA, cB);
+  if (!heads.length) return false;
+  const onlyA = cA.filter(a => !cB.some(b => poTokEq(a, b)));
+  const onlyB = cB.filter(b => !cA.some(a => poTokEq(a, b)));
+  if (onlyA.some(poIsProductDiff) || onlyB.some(poIsProductDiff)) return false;
+  return poLeftoverVarietyOk(onlyA) && poLeftoverVarietyOk(onlyB);
+}
+function poProductFormClash(cA, cB){
+  const onlyA = cA.filter(a => !cB.some(b => poTokEq(a, b)));
+  const onlyB = cB.filter(b => !cA.some(a => poTokEq(a, b)));
+  if (onlyA.some(poIsCut) && onlyB.some(poIsCut)) return true;
+  if (onlyA.some(poIsProcess) || onlyB.some(poIsProcess)) return true;
+  return false;
+}
+function poDistinguisherClash(cA, cB){
+  // Both sides have unique content nouns that do not match each other (green pea ≠ sugar snap).
+  // Variety/brand leftovers of the SAME head are not a clash (see poVarietyCompatible).
+  if (!cA.length || !cB.length) return false;
+  if (poVarietyCompatible(cA, cB)) return false;
+  const onlyA = cA.filter(a => !cB.some(b => poTokEq(a, b)));
+  const onlyB = cB.filter(b => !cA.some(a => poTokEq(a, b)));
+  const strong = t => (t.length >= 4 || poIsProductDiff(t) || poIsHead(t)) && !PO_GENERIC.has(t) && !poIsVariety(t);
+  return onlyA.some(strong) && onlyB.some(strong);
+}
+
+function poIsSaltProduct(toks){
+  const t = toks || [];
+  const hasSalt = t.some(x => poTokEq(x, 'salt') || poTokEq(x, 'sel'));
+  if (!hasSalt) return false;
+  // Salt as a modifier on another food is not a salt product (salted butter, salted nuts, chips, chicken salt).
+  const notSalt = ['butter', 'peanut', 'nut', 'chip', 'crisp', 'caramel', 'vinegar', 'chicken', 'burger', 'almond', 'deli', 'kettle', 'snack', 'crinkle'];
+  if (t.some(x => notSalt.some(m => poTokEq(x, m)))) return false;
+  return true;
+}
+function poScoreInfo(A, B){
+  // Returns {score, kind} where kind is 'exact', 'brand/variety', or ''.
+  // Generics alone never match. Bound compounds score 0.
+  // Brand/variety of the same ingredient scores above the 0.45 fill floor,
+  // but below an exact-name match so the exact line is preferred when both exist.
+  if (!A.length || !B.length) return {score:0, kind:''};
+  if (poBoundBlock(A, B)) return {score:0, kind:''};
+  // Cherry the fruit ≠ cherry tomato. Tomato varieties (vine vs cherry) still match.
+  const cherryFruit = (T) => T.some(x=>poTokEq(x,'cherry')) && !T.some(x=>poTokEq(x,'tomato'));
+  const hasTomato = (T) => T.some(x=>poTokEq(x,'tomato'));
+  if ((cherryFruit(A) && hasTomato(B)) || (cherryFruit(B) && hasTomato(A))) return {score:0, kind:''};
+  // Salt (table/rock/sea/cooking/fine/flakes) is one product; salted butter/nuts/chips/chicken salt are not.
+  const saltA = poIsSaltProduct(A), saltB = poIsSaltProduct(B);
+  if (saltA && saltB) return {score: 0.62, kind:'brand/variety'};
+  if (saltA || saltB) return {score: 0, kind:''};
   let hitA = 0, hitB = 0;
-  A.forEach(a=>{ if (B.some(b=>poTokEq(a,b))) hitA += poW(a); });
+  A.forEach(a=>{
+    const b = B.find(x=>poTokEq(a,x));
+    if (b){ hitA += poW(a); }
+  });
   B.forEach(b=>{ if (A.some(a=>poTokEq(a,b))) hitB += poW(b); });
   const wA = A.reduce((n,t)=>n+poW(t),0), wB = B.reduce((n,t)=>n+poW(t),0);
-  if (!hitA || (hitA < 1 && hitB < 1)) return 0;            // only generic words in common: never a match
+  if (!hitA || (hitA < 1 && hitB < 1)) return {score:0, kind:''};
   const dice = (hitA+hitB)/(wA+wB), cont = Math.min(hitA/wA, hitB/wB) > 0 ? Math.max(hitA/wA, hitB/wB) : 0;
-  return Math.max(dice, Math.min(wA, wB) >= 2 ? cont*0.85 : 0);
+  let score = Math.max(dice, Math.min(wA, wB) >= 2 ? cont*0.85 : 0);
+
+  const cA = A.filter(t=>!PO_GENERIC.has(t));
+  const cB = B.filter(t=>!PO_GENERIC.has(t));
+  if (!cA.length || !cB.length){
+    return {score: Math.min(score, 0.35), kind:''}; // oil/salt/… only
+  }
+  const short = cA.length <= cB.length ? cA : cB;
+  const long  = cA.length <= cB.length ? cB : cA;
+  const shortAllHit = short.every(s => long.some(l => poTokEq(s, l)));
+  const onlyLong = long.filter(l => !short.some(s => poTokEq(s, l)));
+  const onlyA = cA.filter(a => !cB.some(b => poTokEq(a, b)));
+  const onlyB = cB.filter(b => !cA.some(a => poTokEq(a, b)));
+  const shared = cA.filter(a => cB.some(b => poTokEq(a, b)));
+  const longShared = shared.slice().sort((a,b)=>b.length-a.length)[0];
+  const shortIsProcessOnly = short.length && short.every(t => poIsProcess(t));
+  if (shortAllHit && !shortIsProcessOnly && !onlyLong.some(poIsProcess)){
+    const longHit = short.slice().sort((a,b)=>b.length-a.length)[0];
+    score = Math.max(score, longHit.length >= 5
+      ? 0.55 + Math.min(0.35, (longHit.length - 4) * 0.04)
+      : 0.72);
+    return {score, kind:'exact'};
+  }
+  if (poVarietyCompatible(cA, cB)){
+    const core = poSharedHeads(cA, cB).slice().sort((a,b)=>b.length-a.length)[0] || longShared || '';
+    const vScore = 0.50 + Math.min(0.10, Math.max(0, core.length - 4) * 0.02);
+    return {score: Math.max(score, vScore), kind:'brand/variety'};
+  }
+  if (poProductFormClash(cA, cB) || poDistinguisherClash(cA, cB)){
+    return {score: Math.min(score, 0.40), kind:''};
+  }
+  if (longShared && longShared.length >= 6 && poLeftoverExactOk(onlyA) && poLeftoverExactOk(onlyB)){
+    return {score: Math.max(score, 0.55 + Math.min(0.35, (longShared.length - 4) * 0.04)), kind:'exact'};
+  }
+  return {score: Math.min(score, 0.40), kind:''};
 }
+function poScore(A, B){ return poScoreInfo(A, B).score; }
 function poIsInHouse(task){ return /\(\s*sub\s*\)/i.test(String(task||"")); }   // REF left completely blank for these (screen, prints, Order sheet)   // sub-recipes are made in the kitchen, not ordered
+// 4.8.35-r5: never fill Ref # for non-purchased kitchen staples / water / ice / sub-recipes.
+function poIsNonPurchased(task){
+  if (poIsInHouse(task)) return true;
+  let t = String(task||'').toLowerCase();
+  t = t.replace(/\([^)]*\)/g, ' ').replace(/\s+-\s+[^-]*$/, ' ');
+  t = t.split('/')[0];
+  t = t.replace(/[^a-z\s]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!t) return false;
+  if (/^(tap\s+)?water$/.test(t)) return true;
+  if (/^boiling\s+water$/.test(t)) return true;
+  if (/^ice(\s+cubes?)?$/.test(t) || /^ice\s+water$/.test(t)) return true;
+  return false;
+}
+// Microherbs / micro greens / cress / sprouts: short-shelf-life exemption (0–4 days ok).
+// Edible flowers only when the name clearly says Micro / Micro Herbs (not bare "edible flowers").
+function poIsMicroherbExempt(task){
+  const raw = String(task||'');
+  const t = raw.toLowerCase();
+  if (/\bmicro[\s-]*(herb|green|leaf|cress|sprout|flower)s?\b/.test(t)) return true;
+  if (/\bmicro\b/.test(t) && /\b(herb|green|leaf|cress|sprout|flower)s?\b/.test(t)) return true;
+  if (/\b(cress|sprouts?)\b/.test(t)) return true;
+  if (/\bedible\s+flowers?\b/.test(t) && /\bmicro\b/.test(t)) return true;
+  return false;
+}
+// Fish / seafood (incl. shellfish) + fish/seafood suppliers: short-shelf-life exemption (0–2).
+// 4.8.35-r13: Oyster Pambula was name-matching (score≥0.85) but NEVER filled — poIsFishExempt
+// explicitly excluded oyster/shellfish (forced ordinary 3–4). REQ RQ00049541 Get Fish delivery
+// 10/11 is day-0/1 vs BAT → window fail. Fix: treat oysters/seafood as fish-exempt AND any
+// line from Get Fish / seafood suppliers as exempt regardless of product wording.
+function poIsFishSupplier(supplier){
+  const s = String(supplier || '').toLowerCase();
+  if (!s) return false;
+  if (/\bget\s*fish\b/.test(s)) return true;
+  if (/\b(seafood|fishmonger|ocean\s*catch|marine\s*fresh)\b/.test(s)) return true;
+  // "… Fish Pty Ltd" / "Sydney Fish Market" style — not "fishing" tackle
+  if (/\bfish\b/.test(s) && !/\bfishing\b/.test(s)) return true;
+  return false;
+}
+function poIsFishExempt(task, item){
+  if (item && poIsFishSupplier(item.supplier)) return true;
+  const t = String(task||'').toLowerCase();
+  // Shellfish / seafood (Gerard 5 Nov 2026: Oyster Pambula + Get Fish use 0–2)
+  if (/\b(prawns?|shrimps?|oysters?|mussels?|clams?|scallops?|crabs?|lobsters?|squids?|calamari|octopuses?|octopus|shellfish|seafoods?|pipis?|yabb(?:y|ies)|scampi|crayfish|abalones?)\b/.test(t)) return true;
+  // Finfish
+  return /\b(salmon|king\s*salmon|barramundi|kingfish|snapper|flathead|whiting|trevally|mahi|tuna|swordfish|cod|hake|hoki|dory|john\s*dory|bream|mullet|mackerel|sardine|anchov|trout|ocean\s*trout|fish\s*fillet|fillet\s*of\s*fish|white\s*fish|reef\s*fish|\bfish\b)\b/.test(t);
+}
+function poIsShortShelfExempt(task, item){ return poIsMicroherbExempt(task) || poIsFishExempt(task, item); }
 const PO_OK = 0.6, PO_CHECK = 0.4;
+const PO_FILL_MIN = 0.45;   // 4.8.35-r13: try-hard keyword floor; date window still gates
 let poMatchCache = null;
 function poAllItems(){ const out = []; POS.forEach((po, pi)=>po.items.forEach((it, ii)=>out.push(Object.assign({pi, ii, po}, it, {tok: poTokens(it.desc)})))); return out; }
 // manual override per ingredient: INGINFO-like store (ingredient key -> "pi:ii" or "none")
 const PO_LINK_KEY = 'prepline.poLinks.v1';
 let poLinks = (function(){ try{ return JSON.parse(localStorage.getItem(PO_LINK_KEY)||'{}') || {}; }catch(e){ return {}; } })();
-// 4.4.4 / preview 4.6.1 / 4.8.22: Ref# fill only when requisition Required Delivery Date is within 0..3 days
-// before the dish BAT/function date (inclusive; never after, never 4+). Among matches in window,
-// list ALL deliveries for the item nearest-first ("Supplier dd/mm/yyyy; Supplier dd/mm/yyyy").
-const PO_DELIVERY_WINDOW_DAYS = 3;
+// 4.8.35-r13 Ref #: match similar names FIRST (plurals, short–long, synonym list), then date-filter.
+// Prefer the supplier shown on the PT / Ingredients panel when several PO lines qualify.
+// Fresh/perishable (veg/fruit/herbs/dairy/meat/…): allow 0–4 days (won't use older stock);
+//   among those, PREFER day-3 then day-4, else best remaining. WARN when fresh has no 0–4 match.
+// Microherbs + fish/seafood (incl. oyster) + Get Fish suppliers: 0–2 (closest preferred).
+// HENG supplier: 0–1 only (overrides). Dry/shelf-stable: still STRICT 3|4 (prefer 3).
+// Never fill tap water / water / ice / boiling water / SUB / no-PO.
+// Each successful fill is logged: item → PO → supplier → delivery → days-before.
+const PO_DELIVERY_PREF_DAYS = 3;
+const PO_DELIVERY_ALT_DAYS = 4;
+const PO_DELIVERY_EXEMPT_MAX = 2;   // microherbs/fish: 0..2 inclusive
+const PO_DELIVERY_PERISH_MAX = 4;   // fresh/perishable ordinary: 0..4 inclusive
+const PO_DELIVERY_HENG_MAX = 1;     // HENG supplier: 0..1 inclusive only
 function poParseDate(s){
   const m = String(s||'').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/);
   if (!m) return null;
@@ -3661,9 +4030,35 @@ function poDaysBefore(deliveryStr, functionStr){
   const b = Date.UTC(f.getFullYear(), f.getMonth(), f.getDate());
   return Math.round((b - a) / 86400000);
 }
-function poDeliveryInWindow(deliveryStr, functionStr){
+function poIsHengSupplier(supplier){
+  return /\bheng\b/i.test(String(supplier || ''));
+}
+// Fresh / perishable: try hard for a Ref # within 0–4 days. Dry goods stay on STRICT 3|4.
+function poIsPerishable(task, item){
+  if (poIsNonPurchased(task)) return false;
+  if (poIsShortShelfExempt(task, item)) return true;
+  const t = String(task || '').toLowerCase();
+  // Shelf-stable / dry — keep ordinary STRICT 3|4
+  if (/\b(flours?|sugars?|salts?|vinegars?|oils?|olive\s*oil|vegetable\s*oil|rice|pasta|noodles?|dried|dry\s+goods?|cann?ed|jarred|pickles?|spices?|peppercorns?|paprika|cumin|turmeric|cinnamon|stock\s*powder|baking\s*powder|yeast|gelatine|agar|pectin|glucose|honey|soy\s*sauce|fish\s*sauce|worcester|ketchup|mayonnaise|msg|cornflour|starch)\b/.test(t)) return false;
+  // Named fresh categories
+  if (/\b(lettuce|spinach|rocket|kale|cabbage|broccoli|cauliflower|carrot|celery|onion|shallot|leek|garlic|potato|tomato|cucumber|zucchini|eggplant|aubergine|capsicum|pepper|beans?|peas?|corn|mushroom|avocado|apple|pear|orange|lemon|lime|berry|berries|strawberry|herb|basil|mint|parsley|coriander|cilantro|dill|chive|thyme|rosemary|tarragon|cheese|milk|cream|yoghurt|yogurt|butter|eggs?|chicken|beef|lamb|pork|duck|veal|bacon|ham|sausage|meat|fruit|veg(?:etable)?s?|salad|leaf|leaves|micro|sprout|cress|oyster|fish|seafood|prawn|dairy)\b/.test(t)) return true;
+  // Default try-hard: most kitchen line items are perishable produce
+  return true;
+}
+function poDeliveryAllowed(daysBefore, task, item){
+  if (daysBefore === null || daysBefore < 0) return false;
+  // HENG supplier lines: only same-day or day-before (0–1), regardless of ingredient type.
+  if (item && poIsHengSupplier(item.supplier)) return daysBefore <= PO_DELIVERY_HENG_MAX;
+  // Fish/seafood / microherbs → 0–2
+  if (poIsShortShelfExempt(task, item)) return daysBefore <= PO_DELIVERY_EXEMPT_MAX;
+  // Fresh/perishable → 0–4 (prefer 3 then 4 at pick time)
+  if (poIsPerishable(task, item)) return daysBefore <= PO_DELIVERY_PERISH_MAX;
+  // Dry / shelf-stable → STRICT 3 or 4 only
+  return daysBefore === PO_DELIVERY_PREF_DAYS || daysBefore === PO_DELIVERY_ALT_DAYS;
+}
+function poDeliveryInWindow(deliveryStr, functionStr, task, item){
   const days = poDaysBefore(deliveryStr, functionStr);
-  return days !== null && days >= 0 && days <= PO_DELIVERY_WINDOW_DAYS;
+  return poDeliveryAllowed(days, task, item);
 }
 function poPickBestCand(cands){
   // Highest name score; then closest delivery to function (smallest daysBefore >= 0).
@@ -3679,37 +4074,124 @@ function poPickBestCand(cands){
   });
   return best;
 }
+// Preferred supplier shown on the PT / Ingredients panel (Gerard r13).
+function poPreferredSupplier(task){
+  try {
+    if (typeof INGINFO !== 'undefined' && INGINFO && INGINFO.items){
+      const e = INGINFO.items[ingKey(task)];
+      if (e && e.sup && String(e.sup).trim()) return String(e.sup).trim();
+    }
+  } catch (e) {}
+  const m = String(task || '').match(/\s+-\s+([^-]+)$/);
+  return m ? m[1].replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim() : '';
+}
+function poSupplierAffinity(preferred, candidateSup){
+  if (!preferred || !candidateSup) return 0;
+  const norm = s => String(s).toLowerCase().replace(/[^a-z0-9]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const a = norm(preferred), b = norm(candidateSup);
+  if (!a || !b) return 0;
+  if (a === b) return 3;
+  if (a.includes(b) || b.includes(a)) return 2;
+  const ta = new Set(a.split(' ').filter(w => w.length > 2));
+  const tb = b.split(' ').filter(w => w.length > 2);
+  let hit = 0; tb.forEach(w => { if (ta.has(w)) hit++; });
+  return hit ? 1 : 0;
+}
+// Fill audit log: item → PO → supplier → delivery → days-before (Gerard r13).
+const poFillLog = [];
+function poLogFill(task, m){
+  if (!m || m.status !== 'ok' || !m.item) return;
+  const it = m.item;
+  const entry = {
+    item: String(task || ''),
+    po: (it.po && (it.po.req || it.po.poNumbers && it.po.poNumbers[0])) || '',
+    supplier: it.supplier || '',
+    delivery: (it.po && it.po.delivery) || '',
+    daysBefore: (m.daysBefore !== undefined && m.daysBefore !== null) ? m.daysBefore : null,
+    score: m.score,
+    match: (m.matchKind === 'brand/variety') ? 'brand/variety match' : (m.matchKind || '')
+  };
+  poFillLog.push(entry);
+  try {
+    console.info('[Prepline Ref#]', entry.item, '→', entry.po || '(no PO#)', '→', entry.supplier, '→', entry.delivery, '→', entry.daysBefore, 'days before', entry.match ? '('+entry.match+')' : '');
+  } catch (e) {}
+}
+function poClearFillLog(){ poFillLog.length = 0; }
+function poFreshMissWarn(task, m){
+  // Warn when a fresh/perishable line has no in-window match within 0–4 days.
+  if (!m) return false;
+  if (!poIsPerishable(task)) return false;
+  if (m.status === 'ok' || m.status === 'sub') return false;
+  return m.status === 'nodelivery' || m.status === 'none';
+}
+
+const PO_SUPPLIER_HISTORY = {"select fresh":["HERB CORIANDER BCH","HERB PARSLEY CONTINENTAL BCH","HERB MINT BCH","CUCUMBER TELE/CONTINENTAL KG","SHALLOT BCH","HERB CHIVES BCH","HERB BASIL BCH","TOMATO SALAD KG","TOMATO CHERRY KG","PETITE BOUCHE RED VEIN SORREL","TOMATO DICED 1CM KG","KALE GREEN STALK REMOVED W & S","CAULIFLOWER FLORETTS","CARROT JULIENNE PEELED","HERB ROSEMARY BCH","CHILLI RED LONG KG","RADISH RED KG","LETTUCE BABY SPINACH KG","BERRY STRAW MED PUN","HERB DILL BCH","BEAN GREEN TOP & TAIL 1/2 CUT","LETTUCE BABY GEM KG","ONION DICED BROWN FINE 5MM KG","BERRY BLUE PUN","AVOCADO KG","MUSHROOM FLAT / FIELD KG","CELERY KG","POTATO SWEET DICED 2CM KG","BERRY RASP PUN","HERB BASIL THAI BCH","LETTUCE WILD ROCKET KG","ONION SLICED SPANISH 5MM FINE","CHILLI GREEN LONG KG","GRAPE RED SEEDLESS KG","NATIVE KARKALLA PUN","ZUCCHINI FLOWER FEMALE TRAY","FRUIT SALAD DELUXE KG","PETITE BOUCHE SEASNL MIX 500GM","POTATO DESIREE PEELED KG","HERB THYME BCH","POTATO KIPFLER WASHED KG","SEA BLITE 250G","TOMATO CHERRY HEIRLOOM KG","LIMES KG","NATIVE SAMPHIRE PUN","ASIAN DRYSLAW MIX","WATERMELON SEEDLESS KG","CELERIAC PEELED","PINEAPPLE PLD & HLVD KG","SPROUT BEAN SHOOTS KG","LEEK MED TRIMMED KG","LEMON KG","LETTUCE ICEBURG KG","MICRO RED VEIN SORREL PUN","ORANGE PEELED KG","CABBAGE SAVOY SHREDDED","CELERY DICED 1CM KG","MUSHROOM SHEMIJI PUN","ASPARAGUS GREEN BCH","HERB TARRAGON BCH","KIWIFRUIT GREEN KG","PETITE RED VEIN SORREL EXPORT","PROCESS CARROT PEELED KG","EDIBLE FLOWER WHTE ALYSSUM PUN","MICRO BASIL PUN","TOMATO HEIRLOOM KG","WITLOF WHITE KG","BROCCOLINI BABY KG","PUMPKIN DICED 3CM KG","WARRIGAL GREEN KG","Daikon Radish Julienne KG","ONION PICKLING PEELED KG","POTATO CHAT QRT CUT","EDIBLE FLOWER JONNY JUMPUP PUN","HERB MINT VIETNAMESE BCH","HERB SAGE BCH","LETTUCE OAK GREEN CTN","WITLOF RED KG","CARROT CUTCH PLD VIP ICC KG","DUTCH CARROT YELLOW VIP","PROCESS GARLIC PEELED KG","BEETROOT PEELED","LEAVES SESAME 500GM PKT","PETITE RED ELK EXPORT","CORN BABY PUN","DRYSLAW DELUXE","EDIBLE FLOWER MIXED VIOLA PUN","HERB THYME KG","LETTUCE CHARD 1.5KG CTN","LETTUCE MESCULIN 3KG CTN","PROCESS GINGER PEELED","FENNEL LGE KG","LETTUCE WILD ROCKET 1.5KG CTN","PETITE AMARANTH EXPORT","PUMPKIN DICED 2CM KG","ROCKET BCH","Micro Herbs, Snow Pea Tendrils Punnet","MICRO LEMON BALM PUN","MICRO SHISO RED PUN","BANANA VIP CTN","BRUSSEL SPROUTS KG","CABBAGE GREEN SHREDDED","CUCUMBER BABY QUKES 15PNT TRY","ONION DICED SPANISH 1CM KG","PETITE BOUCHE WARRIGAL GREEN","PETITE HOT MUSTARD EXPORT","PUMPKIN DICED 5MM KG","HONEYDEW PLD & HLVD","ONION SPANISH PEELED KG","Potatoes Queen May KG","ROCKMELON PLD & HLVD","APPLE DICED GSMITH SKIN OFF 1CM","ESCHALLOTS PEELED","HERB CHERVIL BCH","ORANGE KG","TOMATO DICED 2CM KG","CAPSICUM DICED RED 2CM KG","CAPSICUM YELLOW KG","LETTUCE BABY COS KG","LETTUCE BABY SPINACH 3KG C","MANDARIN CTN","ONION DICED BROWN 1CM KG","Taragon","ZUCCHINI GREEN BABY 1KG TRAY","APPLE GRANNYSMITH 70/76 MED KG","HERB MARJORAM BCH","MUSHROOM KBRWN / TRUMPET KG","APPLE SPECIAL BRAVO CTN","EDIBLE GARLIC FLOWER PUN","MICRO CONT PARSLEY PUN","POTATO DICED 5MM KG","CELERY BATON 1CM X 1CM X 8CM","EDIBLE FLOWER VIOLET PUN","LEAVES CURRY KG","MICRO MINT PUN","MICRO MUSTARD CRESS GREEN PUN","ONION BROWN PEELED KG","PINEAPPLE TOPLESS KG","RADISH WATERMELON BCH","CAPSICUM RED KG","MICRO MUSTARD CRESS RED PUN","MUSHROOM SWISS BROWN KG","PAWPAW GREEN KG","PEAS SUGARSNAP KG","POTATO SWT PLD IN HOUSE KG","CARROT BATON KG","CARROT SHREDDED","EGGPLANT KG","HERB BAY LEAF BCH","NATIVE SEA BLITE PUN","PETITE BOUCHE AMARANTH","PETITE BOUCHE ELK RED","BEAN GREEN TOP & TAILED","FENNEL BABY KG","LEAVES KAFFIR LIME KG","MANGO KENSINGTON PRIDE KG","PETITE BOUCHE BRONZED FENNEL","ROCKMELON KG","SPROUT SNOW PEA TENDRIL PUN","Turmeric","TURNIP BABY BCH","ASPARAGUS GREEN KG","BERRY BLACK PUN","CABBAGE SAVOY KG","CAPSICUM GREEN KG","CARROT DUTCH YELLOW PEELED KG","EDIBLE FLOWER MARIGOLD PUN","MICRO BASIL RED PUN","MICRO CURLY PARSLEY PUN","Mushroom Oyster 400g","ONION DICED BROWN 2CM KG","POMEGRANATE KG","POTATO DICED 1CM KG","POTATO DICED 2CM KG","POTATO SWEET DICED 4CM KG","APPLE GSMITH PEELED & CORED KG","APPLE GSMITH PEELED & DICE 2CM","BEETROOT GOLD KG","CABBAGE RED SHREDDED 3MM","DATES KG","EDIBLE PHLOX FLOWER PUN","FIG KG","HONEYDEW KG","LEEK PENCIL BABY (LOCAL) KG","MANGO EACH","MICRO SHISO GREEN PUN","MICRO TATSOI PUN","MICRO UPLAND CRESS PUN","RADISH DAIKON WHITE EACH","Tomato Medley 400g","BEETROOT BABY RED TRIM W & S","BROCCOLI FLORETTS","CABBAGE GREEN KG","GRAPE GREEN KG","Honeydew Melon","JUICE LEMON 2LTR","KUTJERA POWD BUSH TOMATO 100GM","MUSHROOM KING BROWN BABY BAG","MUSHROOM SHITAKE CHINESE KG","NECTARINE YL (STICKERS RMVD) TY","OKRA KG","PETITE BOUCH TURNIP BABY BLUSH","PETITE BOUCHE UPLAND CRESS","SWEDE KG","Zucchini Flower Female","APPLE GSMITH XL PEELD & CRD KG","BERRY STRAW XL PUN","Capsicum Red Diced and Spun 20mm","CAULIFLOWER KG","EDIBLE NASTURTIUM FLOWER PUN","FRUIT SKEWERS SMALL","GINGER KG","GRAPE MUSCATEL KG","HERB CHIVES GARLIC BCH","HERB LEMONGRASS KG","HERB SHISO RED BCH","KOHLRABI PURPLE BCH","MICRO CHIVE PUN","MICRO GREEK BASIL PUN","MICRO MIZUMA PUN","MICRO SORREL PUN","ONION DICED WHITE 1CM KG","ORANGE CTN","PAPAYA GREEN KG","PETITE BOUCHE BULLS BLOOD","PETITE BOUCHE SALAD BURNETT","POMELLOS CTN","POTATO KIPFLER BABY KG","Watermelon 2cm CUT Select Fresh","BUTTER LETTUCE","BUTTERNUT PMPKN PEELED","CABBAGE CAVOLO NERO/TUSCAN KG","CARROT DUTCH KG","CARROT DUTCH PURPLE PEELED KG","CARROT DUTCH TRIM W & S","CYSTAL ICE PLANT KG","DATES CTN","Dutch yellow carrot VIP","KOHLRABI GREEN KG","LETTUCE BABY SPINACH 1.5KG","LIME FINGER FROZEN KG","MICRO WATERCRESS PUN","Mushroom King Oyster","MUSHROOM WOOD EAR PUN","ONION BROWN KG","PETITE BOUCHE WATERCRESS","RHUBARB KG","RIVER MINT FRESH 50GM","ROCKMELON EA","Spice Wattleseed Ground"],"bidfood":["Corn Kernels","Chick Peas","Quinoa Tri Colour","Dip Hommus","Dressing Green Goddess GF","Rice Basmati Long Grain","Pulp Avocado Premium Chunky","Beans Cannellini In Brine","Yoghurt Greek Style Natural","Cheese Bocconcini Cherry","Tomatoes Semi Dried","Potato Starch","Cheese Provolone Sliced Milk 1kg","Capers In Brine Pet","Yoghurt Sweet Creamy Smooth","Sauce Sweet Chilli","Cheese Ricotta","Coconut Cream Uht","Tofu Silken Certified Organic","Tomato Paste","Tortillas Flour Wholemeal 12\"","Tuna Chunks Foil Pouch In Spring Water","Artichokes Hearts Marinated Quartered","Beans Soy Peeled No Shell","Beef Frozen Pulled Hans 1kg","PEAS GREEN IQF","HAM PRAGER SLICED","Oil Olive Blend Tuscan Pura","Rice Brown","Beetroot Sliced","Bread Sliced Multigrain TipTop CTN 6","Cheese Brie (app 1kg)","Mayonnaise Vegan","Noodles Vermicelli Bean Thread","Sauce Sriracha Hot Chilli","Sultanas Imported","Premium Burger Sauce GF","Cheese Shredded Tasty Fine","Coconut Milk Uht","Dip Eggplant (baba Ghanoush)","Paste Tahini Gluten Free","Taco Shell Mini Tasman 100/ctn","Turnips Pickled","VEGETABLES BUFFET MIX","Bread Sliced White Foodservice","Mayonnaise Vegan Gluten Free","Apricots Dried Turkish","Arancini Italian tomato Vegan Gluten Free 1 Kg Pkt","Battered Hoki Bites Bidfood 1KG","Cranberries Dried","Cranberry Sauce","JAM RASPBERRY SPREAD","Lentils Red","Mayonnaise","Milk Buttermilk","ONIONS PICKLED RED SLICED - Pantry","Raisins Seedless","Bacon Diced Rindless Pizza Frozen","BREAD ZAATAR 8 - Freezer","Breadcrumbs Gluten Free","Cheese Fetta","Crackerbread Lavosh Snack Size","DIP LABNEH - Chiller","Flour Bakers Premium Victory","Juice Yuzu Lime","KRAFT VEGEMITE P/C 4.8GR","Oats Rolled","ONION RINGS HAND CUT BATTERED - Freezer","PASTA GNOCCHI PLAIN GLUTEN FREE","PIES HALLOUMI - Freezer","Polenta","Seeds Pepitas Kernels","Bread Loaf White Sliced Vegan GF Bakers Maison 2 x 1.26 kg","Chicken Tenderloins Southern Fried Frz 1.5kg","Cornichons","GUACAMOLE","JUICE ORANGE 100%","Mixed Nuts Salted No Peanuts","Peanut Butter P/c 50 X 11gr","Peanuts Salted","Pine Nut Kernels Small","Puree Mango 1kg","Salt Table","Sausage British Plant Based","Sugar Palm","Cannoli Shells Siciliani mignon 300 x 11g","Cheese Fetta Cubed","Cheese Mozzarella Buffalo","Cheese Slices Swiss","Coconut Oil Purified 915ml","Macadamia Nuts Halves No 4 Raw","Mustard Dijon Style","Mustard Seeded","Oil Coconut Purified Organic","OIL GRAPESEED PET TANIA 1LT BTL","Paste Miso Soya Bean","Paste Quince","Profiteroles Chocolate Dipped 111 @20g","Puree Tamarind","Salt Rock","Seeds Cumin","Seeds Sunflower Kernels","Vegan Pastry Puff Sheets GF 40x30cm","Almond Meal Blanched","Almonds Blanched","Almonds Flaked","Almonds Tamari Flavoured","Amita Cheese Sauce 500g","BITES VANILLA CUSTARD","BREAD PITA WRAPS PIZZA BASE - Freezer","BREAD ROLLS POTATO 4 - Freezer","BREAD ROLLS TURKISH ROUND - Freezer","Bread Wholemeal Sliced Gluten Free","BRUSSEL SPROUTS","BURGER PATTIES UNBEETABLE BEETROOT UNCOOKED VEGAN","Cheese Mozzarella Shredded","Chocolate Hazelnut Nutella Spread","Cooking Wine Red 10% Alcohol","Cornflakes P/c Sachets","Cream Thickened","Currants","Dates Pitted","DIP GARLIC - Chiller","Donuts Chocolate with 100's & 1000's Freezer","Ghee New Zealand","Hash Browns Oval (app 30's)","HONEY P/C GLASS","Jalapeno Peppers Sliced","KIBBI LAMB - Freezer","NutriGrain PC Sachets","PAPRIKA GOLDEN RED HUNGARIAN - Pantry","Paste Curry Thai Red","Peanuts Roasted Unsalted","PORK PULLED FROZEN - Meat","PROFITEROLES CHOCOLATE DIPPED - Freezer","Sauce Ponzu Davidson Plum Figjam 575ml x 6","Seeds Sesame","Seeds Sesame Black","Thicken Up Powder Clear","Tortillas Flour 8\" CTN","TRIANGLES FETTA & SPINACH - Freezer","TURNIPS PICKLED - Pantry","Vinegar Apple Cider","VINEGAR CIDER","Yoghurt Smooth Sweetend 5kg","Apple Dried","Bread Sliced Super Thick Raisin","Breadcrumbs Fine","Buckwheat Organic","Capers baby Casa De Mare 700g","Cheese Provolone Mild","Cheese Slices Cheddar Burger 84'S","CHICKEN KARAAGE - Freezer","Chicken nuggets breast tempura - steggles","CHICKEN WYNGZ DEVIL BONELESS - Freezer","Coconut Desiccated Fine (25lb) pantry","COFFEE P/C INSTANT CLASSIC MOCCONA 1000 CTN","Cous Cous Israeli Pearl Chefs Choice 1kg","Cucumbers Dill Whole Sandhurst 2.5 Kg","DIP BEETROOT (FRESH)","DONUTS CINNAMON VEGAN GLUTEN & NUT FREE - Freezer","FOIL SHEETS SMALL 175 X 225MM EASY PICK - Store Room","Gluten Free Gnocchi","JUICE LIME 100% EASTCOAST - 2lt","Ketchup Tomato","Maple Syrup Flavoured","meatball beef plant based","Milk Rice Organic","Milk Uht Full Cream","PASTA MALFALDE NO 101 - Pantry","PIZZA BASES 32CM - Freezer","PIZZA PEPPERONI 8 - Freezer","Popping Corn","POTATO WEDGES SEASONED - Freezer","Potatoe Gems 2Kg","PRAWN SKEWERS GARLIC (KBS) - Seafood","RELISH TOMATO & PURSLANE","Sauce Teriyaki Gluten Free 2.1KG","Sauce Toum Mezete 1kg","Sauce Worcestershire Sauce Gluten Free / Fountain 4ltr","SPRING ROLLS VEGETABLE VEGAN GLUTEN FREE 80 X 50GR 4 X 1KG CTN","Stirrers Wooden Coffee","Sujuk sausage turkish whole","SWEETENER P/C STICKS","Tortillas Flour 12\"","Water Coconut","ARANCINI VEGETARIAN - Freezer","Biscuit Crumb Base Mix 5 kg","BREAD NAAN PLAIN - Freezer","Bread Pita Pockets Mini","Cake Lemon Curd Slab Vegan Gluten Free - Melindas - 5 Kg FBO","CHEESE MOZZARELLA SHREDDED VEGAN DAIRY FREE - Chiller","Cherries Glace Red","Chips Shoestring 7mm","Cinnamon Ground","CLINGWRAP DISPENSER BIODEGRADABLE 600m X 45cm","COFFEE P/C CLASSIC MEDIUM ROAST DECAFFEINATED MOCCONA 500 CTN","CONTAINER CLAMSHELL DINNER 9X9X3 WHITE PLANT FIBR - Store Room","Cream Sour 2kg","Dip Guacamole (fresh)","Egg yolk sugared 10% frozen - Sunnyqueen 2kg","Garam Masala","Giardiniera - pantry","Macadamia Nuts Whole #2 Raw Catchoice 1 Kg","Milk Full Cream Fresh","Milk Light Fresh (low Fat)","Nuts Mixed Salted With Peanuts","PASTE MISO WHITE","PATISSERIE FILLING SPICED APPLE","Pepper White Ground","PRAWN CUTLET RAW 21/25 VANNAMEI","PROFITEROLES CHOCOLATE DIPPED","Salt Sea Flakes Pink","Sauerkraut","Spring Roll Vege Hakka (RETAIL) PKT 36x50g","Sugar Caster","Szechuan Whole Peppercorns","Tomatoes Crushed","Walnut Halves & Pieces Usa"],"pro bros":["Eschallot Peeled PB","Radish Red PB","Tomato Salad PB","Zucchini Green Medium Large PB","Potato Chat Cocktail Quarter Cut PB","Cucumber Telegraph PB","Lemon #1 PB","Spinach Baby PB","Onion diced Spanish 10mm PB","Tomato Diced 20mm PB","Capsicum diced Red 20mm PB","Dryslaw Deluxe PB","Garlic Peeled PB","Egg Pulp Whole Fresh (10kg) - Pace Farm","Zucchini, Diced 20mm (Kg) PB","Carrot diced 20mm PB","Ginger Peeled PB","Herb, Tarragon PB","PRS Bok Choy, Chopped 30mm (kg) PB","Zucchini Flower 50 (Male) PB","Carrot diced 5mm PB","Flower Edible Viola PB","Tomato Diced 10mm PB","Carrot Dutch Trim Washed &amp; Sanitised PB","Fennel Baby PB","Mushroom Button,Sliced 3mm (kg)","Potato Sweet,Skin ON Chips 10mm (kg)","PRS Broccoli Chinese, Chopped 30mm (kg) PB","PRS Choy Sum, Chopped 30mm (kg) PB","Watermelon Diced 15mm (PB)","Mushroom Field PB","PRS Lettuce Cos Chunky cut (2.5kg bag)","Capsicum diced Green 20mm PB","Capsicum diced yellow 20mm PB","Eggplant(each)","Micro Herbs,Snowpea Tendril (Punnet)","Potato Diced 20mm PB","Leeks, Pencil(bunch) PB","Bean Green Top &amp; Tailed Half Cut Fresh PB","Onion Sliced 5mm PB","Lettuce Rocket 1.5kg PB","PRS Capsicum, Red Baton(Kg) PB","Hard Boiled Eggs(box) 10kg PB","Lettuce Spinach 3kg PB","Celery PB","Lettuce Gem Baby PB","Potato Peeled PB","PRS Capsicum Yellow, Baton(kg) PB","PRS Celeriac, Peeled(Kg) PB","Pumpkin Diced 5mm PB","Onion diced brown 20mm PB","Onion diced Spanish 20mmPB","Onion Peeled Spanish PB","Beetroot Peeled PB","Eggplant, Stick 6cm x 2cm x 2cm (kg) PB","Mushroom Oyster (2.5kg box) PB","PRS Capsicum, Green Baton(kg) PB","Pumpkin Diced 20mm PB","Beetroot diced Golden Skin Off 20mm(Kg) PB","Beetroot diced Purple Skin Off 20mm (Kg) PB","Carrot Peeled PB","Cucumber Baby Qukes Pun PB","PRS Bean Green, Top & Tail Cut (kg) PB","Sea Vegetable, Sea Blight(punnet) PB","Bean Green Top &amp; Tailed Whole Fresh PB","Beetroot Baby Gold Trim Washed and Sanitised PB","Beetroot Red Sliced 1.5-2mm KG PB","Blueberries 125g PB","Kiwifruit, Green (kg)","Lettuce Radicchio PB","PRS Honeydew, Peeled(Kg PB","PRS Pineapple, Peeled(Kg) PB","PRS Rockmelon, Peeled(Kg) PB","PRS Watermelon, Peeled(Kg) PB","Pumpkin Peeled PB","Spinach, Baby(1.5Kg Box) PB","Strawberry Large 250gr PB","Wildfire Spice PB","Broccoli Floretts PB","Micro Herbs, Nasturtium Leaves(Punnet) PB","Mushroom Button PB","Pineapple Peeled and Whole PB","Potato Fondant Round High 4.5cm x 2.5cm Each PB","White Radish Daikon diced 20mm(kg) PB","Beetroot Gold Sliced 1.5-2mm KG PB","Eggplant Diced 30mm (per kg)","PRS Potato Sweet, Skin Off Chips 10mm (KG)"],"pfd foods":["660G HARD TOFU FORTUNE","4.1K(3) FIRE ROASTED RED PEPPER STRIPS","*#2K(4) EGGPLANT MARINATED CHAR GRILLED","*10K JASMINE RICE EATEO","15K WHOLE EGG MAYONNAISE GLUTEN FREE BIRCH & WAITE","4.2K(3) FIRE ROASTED RED PEPPER STRIPS RIVIANA","*2.4K(6) TOMATO RELISH FRENCH MAID","2K(3) AUSTRALIAN FETA CHEESE LEMNOS","1DOZEN(24) 6\" FLOUR TORTILLAS","*1.5K(8) TASTY CHEESE SLICES MAINLAND","700GX6 SLICED WHOLEMEAL BREAD 9324 TIP TOP","1K(10) RAW CASHEW KERNAL NATURAL COUNTRY","JUICE LIME 2L - PFD","Chickpea 2.5kg","10K MAYONNAISE VEGAN G/FREE BIRCH & WAITE","*1K(6) SHAVED PARMESAN","1L(8) VEGAN SMOKEY CHIPOTLE MAYO VEGAN G/FREE BIRCH & WAITE","10K ITALIAN CRUSHED TOMATO","1K(10) CHOPPED DATES ENTYCE","2.6K(6) SWEET MUSTARD PICKLES RELISH MASTERFOODS","Juice Lemon 2L - PFD","2.5K(4) POTATO MASH (NEW) G/FREE FARM FRITES","1K(12) MASCARPONE CHEESE TATUA","2K(6) BUFFET VEGETABLE MIX EDGELL","100G(12) ORIGINAL RICE CRACKER FANTASTIC","1K(5) WHOLE GREEN LENTILS MCKENZIES","2K(6) PITTED GREEN OLIVES RIVIANA","500G(50) BEAN VERMICE NOODLE GLASS OSHA","15K CASTER SUGAR BUNDABERG SUGAR","500G(12) SUMAC CANISTER KRIO KRUSH","5L(3) GRAPESEED OIL PGF","15K BROWN SUGAR BUNDABERG SUGAR","1LX8 ALMOND MILK UHT","2.5K(6) DIJON MUSTARD MASTERFOODS","2K(6) WHITE PICKLED ONION SANDHURST","7GX200(6) BUTTER PORTIONS IN FOIL WESTERN STAR","1K(6) CHERRY BOCCONCINI PAESANELLA","400G(10) WHITE MISO PASTE","500G(12) MILD CURRY POWDER KRIO KRUSH","5K(2) GLUCOSE SYRUP EDLYN","5KX2 PIZZA SAUCE CLASSICO","630ML(12) RICE WINE VINEGAR HEAVEN DRAGON","LOTUS ROOT RENKON SLICED 400G","*1LX8 OAT MILK UHT MILKLAB","10K RICH TARTARE SAUCE GLUTEN FREE","15K RAW SUGAR BUNDABERG SUGAR","160GX40 PLANTEIN SCHNITZEL VEGAN","1K(10) WILD RICE CHEFS CHOICE","1LX8 SOY MILK UHT","2.5KX4 11MM FRIES G/FREE FARM FRITES","3.78L(4) HOT SAUCE ORIGINAL FRANKS FRANKS","400G(10) SMOKEY PAPRIKA KRIO KRUSH","454G(20) FRZ SOYBEAN SHELLED EDAMAME WEL-PAC","1.04K(10) BURGER SLICES ANCHOR","10K GLUTEN FREE ALL PURPOSE PLAIN FLOUR","175ml Olive Oil Light Extra Virgin Spray","1K(3) NOT MINCE","2.5K(3) WHOLE ARTICHOKES EATEO","20 485MMX300MM CLASSIC PIZZA SLAB","2K(4) TZATZIKI DIP ELEGRE","2L SOUR CREAM","4L(3) BBQ SAUCE GLUTEN FREE HEINZ","500G(12) BLACK PEPPER GROUND KRIO KRUSH","500ML(6) PREMIUM SHERRY VINEGAR PGF","Basil Pesto Nut Free","BBQ SAUCE HICKORY SMOKED SUNSHINE 3L","1.5K(6) RICE FLOUR MCKENZIES","1K QUINOA PUFFED ORGANIC","1K(10) COUS COUS ISRAELI PEARL CHEFS CHOICE","1K(6) COCONUT YOGHURT NUDIE","1K(6) FINE DESICCATED COCONUT MCKENZIES","2.5K(3) POLISH SAUERKRAUT SANDHURST","2K(6) BAKING POWDER MCKENZIES","33CMX50M(24) GO BETWEENS FREEZER FILM ROLLS GLAD","3K CHICKEN SALT GLUTEN FREE SAXA","4MM Beef Roast Frozen Sliced","500G(12) GROUND CUMIN KRIO KRUSH","500G(12) MOROCCAN SPICE CANISTER KRIO KRUSH","500G(12) TAPIOCA STARCH ERAWAN","520G(6) CAJUN SEASONING MASTERFOODS","700G(6) BABY CAPERS SANDHURST","HONEY PURE BEECHWORTH 3KG","*700GX6 SLICED WHITE BREAD 9323 TIP TOP","10\" Flat Brown Pizza Box","10K CALROSE MEDIUM GRAIN RICE SUNWHITE","15K SOFT ICING MIXTURE BUNDABERG SUGAR","15L TAWNY COOKING PORT ELEGRE","1K(6) SWEET CARAMELISED ONION RELISH BARKERS","1L(12) POMEGRANATE MOLASSES CHEFS CHOICE","25GX120 GOURMET TOMATO SAUCE VEGAN G/FREE BIRCH & WAITE","2K(6) CREAM CHEESE DEVONDALE","5K(4) UNSALTED BUTTER ANCHOR","Classic Fruit and Nut Muesli Bar","Falafel Beetroot Slider 40 x 100 ctn","Free Range Chicken Burger","P/C Creamy Aioli Sauce G/Free","PAR COOKED BURGER PATTY Angel Bay 120g x 60 Ctn","R/W AV2K(5) GRUYERE SWISS CHEESE LUSTENBERGER","Sweetened Condensed Milk Nestle 5kg x 2","Tortilla COTTAGE LANE - 12 inch Hemp Tortilla G/Free","*500G(6) CREME FRAICHE TATUA","1K FLEUR DE SEL SEA SALT FLAKES OLSSONS","1K(10) BESAN FLOUR TRUMPS","1K(10) RAW PINENUTS NATURAL COUNTRY","1K(12) BROAD BEANS SKIN OFF SUNNYSIDE","1K(4) BUFFALO MOZZARELLA CHEESE PAESANELLA","1K(5) SWEET POTATO VEGAN CROQUETTE HERMANS","1K(6) TUNA CHUNKS IN SPRINGWATER GREEN SEAS","2.268L(6) HOISIN SAUCE LEE KUM KEE","2.27K(4) AMERICAN HI MELT BURGER CHEESE SLICE PURE DAIRY","2.4K(6) RANCH DRESSING MASTERFOODS","25GX120 SMOKEY BBQ SAUCE VEGAN G/FREE BIRCH & WAITE","25GX120 TARTARE SAUCE GLUTEN FREE BIRCH & WAITE","2K(3) HUMMUS DIP","2K(4) GLUTEN FREE TAHINI SESAME PASTE","300G(12) CHILLI FLAKES KRIO KRUSH","30GX60 STRAWBERRY JAM BEERENBERG","320GX10 MARS BAR SHAREPACK BAG","3K COCONUT CHIPS TRUMPS","4L(3) GLUTEN FREE TOMATO SAUCE MASTERFOODS","500G(12) CHILLI POWDER CANISTER KRIO KRUSH","500G(12) GROUND TURMERIC KRIO KRUSH","7.5K GLUTEN FREE RICH BROWN GRAVY GRAVOX","85GX54 7\" HOT DOG ROLL T/C 9611 SPEEDIBAKE","Burrata Cheese 50gm x 5 x 10","Coco Pops Cereal 1kg x 6pkts","Fish Shop Chips","Garden Supreme Peas 2kg","R/W AV1.5KX4 GORGONZOLA CHEESE IGOR","Spice Zaatar 2kg Gluten Free","*2K(3) HALOUMI CHEESE LEMNOS","1000ml Rectangle Microwave Container","10G(12) SAFFRON THREADS SYREN","10K SUPER SPONGE MIX","1K(10) FROZEN BLUEBERRIES IQF CREATIVE CHEF","1K(12) MAYONNAISE JAPANESE KEWPIE","1K(5) GLUTEN FREE PUMPKIN ARANCINI","1K(8) SKIM MILK POWDER BIB DIPLOMA","200G(12) QUILLS CINNAMON CANISTER KRIO KRUSH","270G(12) ORGANIC BUCKWHEAT NOODLE SOBA HAKUBAKU","2K(4) NUTTELEX TABLE SPREAD NUTTELEX","2K(4) SEMI SUN DRIED TOMATOES ELEGRE","2K(6) PITTED KALAMATA OLIVES SANDHURST","2K(6) SEASONED WEDGES MCCAINS","2L(6) CIDER VINEGAR","350G(12) SEASONING OLD BAY","3KX5 TOMATO CRUSHED JOHN BULL","50 4.5K CORN COBBETTES SUPER SWEET","500G(12) GROUND CORIANDER KRIO KRUSH","5K BATTERED CHICKEN PIECES HAKKA","Bread Mission Pita Pocket Plain Mini (96ctn)","Elderflower Syrup","HAKKA Wonton Pastry","PASTA CASARECCE #88 500G","Pasta GF Vegan Penne Pasta 350g","Pepper Black Kibbled Medium / Fine 500g","Rectangle Microwave Lids Suit 500-1000ml","Sliced Seeded Bread Gluten Free WELL AND GOOD 750gm x 4","SPICE JAMAICAN JERK SEASONING GF KRIO KRUSH 8KG","Whole Crumble Raspberry 10kg","1.5K(4) GRATED PARMESAN CHEESE PERFECT","10K FROZEN ALBUMEN EGG WHITES PACE FARMS","12Inch P/Baked Romana Pizza Base 250m x 20","1K(10) MISO SOY BEAN PASTE WHITE SHINSHUICHI","1K(6) GREEN BROWN LENTILS TRUMPS","1LX12 LACTOSE FREE MILK UHT MILKLAB","25K SUPA FINE SALT PACIFIC SALT","2K(4) FRESH PURE MILK RICOTTA PAESANELLA","375G(12) FRESH CHILLED FILO PASTRY ANTONIOU","3L(4) MAPLE SYRUP COTTEES","500G(12) #38 MACARONI PASTA SAN REMO","510GX3 G/F GB FARMHOUSE LOAF BREAD CHOICES FOOD GRO","CALAMARI FRITTI 4KG","Carnation Full Cream Evaporated Milk 340ml (18)","Corn Ribs Edgell 1.5kg","Cranberry Sauce SPC 2.25kg","Golden Syrup","Lamingtons Portion Control","LEMNOS Haloumi Cheese 2kg","Longthread Coconut Shredded","Roast Sesame Dressing","Sunflower Kernel"],"two":["Goat Curd 1kg","Olives - Kalamata Sliced Australian 1kg (net)","Organic Natural Coconut Yoghurt 5kg","Lemon Preserved Australian2.4kg","Whole Egg Mayonnaise 10kg","Australian Pomegranate Arils Frozen 1kg","Bread and Butter Zucchini Pickles","Persian Style Marinated Cow Feta 2kg","Burrata Ricca No Knot 1kg (100g x 10)","Rice - Wild 1kg","Cheese - Stracciatella 700g","UnBeetable Slider 2kg x 2 (40g x 100)","Beans - Black Whole Sandhurst A9","Vinegar - Tangarine (Jeju Mandarin Orange) 200ml","Monte Nardi 1.75kg aprx","Chardonnay Verjus 750mL","Kimchi Paldo 2kg","Marinated Cows Feta 2.3kg","Red Wine Beef Jus 30 Brix Frozen 2.5kg","Blue Cow 2kg aprx","Chargrilled Zucchini 2kg","Cheese - Stracciatella 2kg","Grilled Capsicum Strips 4.2kg","Plain Flour 12.5kg","Dolmades","Edgell Ultrafast Chips 10mm 14kg CTN","Pickles Bread & Butter (Crinkle Chips) 5kg","Agar Powder 500g","BURRATINA ‘NO KNOT’ 1KG (12 X 50G)","Hard Tofu 600g","Nashua Washed Rind 1kg aprx","Pickles Westmont Bread and Butter Cirnkle Cut Chip 20kg","Burrata 100g x 10","Cheese - Parmesan Shaved 1kg","Harissa - Red 2kg TAHINI NERI","Mayonnaise - Aioli Garlic 10L","Plant Based Cream All Purpose 31% 1L","Falafel 1kg x 6","Fresh Falafel 2kg x 2 (40g x 100)","Gluten Free Buckwheat & Chia Wrap 4 each","Gluten Free Buckwheat Cracker 120g x 4","Jumbo Golden Raisins 500g","Red Wine Jus 25 Brix Frozen 2.5kg","Vegan Concentrated Dashi Stock 300mL","Wild Polyflora Honey 500g","100% Hand-Squeezed Yuzu Juice 900mL","Brick Pastry 30cm x 10 each","LEMON MYRTLE GROUND 500G","Truffle Salsa Tartufata 500g","*Pre-Order* Plant Based Cream All Purpose 31% 10L","Babaganoush Eggplant Dip","Bean Black Turtle","Bread - Medium Slider (Sweet Dinner Rolls) 2.5\" x 96 (12 x 8)","Carnation Evaporated Milk 340ml x 18","Cheese - Feta Smoked Persian Style 2kg","Cheese Baby Burrata Cheese (Retail) PRE-ORDER 120g (4 x 30g) x 6 Tubs","Classic Hummus","DILL PICKLE PLANK SLICED 5KG Westmont","Dry Yeast Gold 500G","Free-Range Egg Whites","Gluten-Free Wafer Crackers","Gruyere 2.5kg aprx","Kibbled Fine Black Pepper","Labna Cheese","Lavosh Olive Oil Vegan","Mayonnaise - Truffle 1L","Mayonnaise - Whole Egg 15kg","Miso (White Shiro)","NDUJA SPREAD 1KG APRX","Neufchatel Cream Cheese 20kg","Olive Oil Pearls Arbequina 200g","Organic Creamed Honey","Pasta - Ravioli Pumpkin & Goat Cheese 5kg *PRE ORDER*","Pickles - Whole","Piquillo Peppers 2kg aprx","Slivered Green Pistachios 1kg","Snack Potion Lavosh 25g x 100","Sour Cream 2L","UnBeetable Beetroot Burger 115g x 40","Wild Polyflora Honey","Apricot Dried 1kg","Beef Stock (15 Brix) - Frozen","Black Garlic Caesar Dressing 220g x 6","Black Kalamata Olives 1.5kg","Classic Panettone: Sicily Tin","Crumpet Sourdough 20g x 48","Fregola Sarda Tostata 500g","Ice Cream Cone - Natural Waffle x 216","Labna 1kg","Nausage Plant Based Sausage Roll (Thin) Beetroot & Buckwheat (18 logs/ctn)","Noodles - Green Tea Soba 200g (cha soba)","Prosciutto Sliced 500g","Roasted Peeled Hazelnuts NO SKIN 1kg","Rose - Dried Petals 150g","Sweet Mustard Pickle Relish 2.6kg","Tabasco 150mL","Bread - Super Thick White Tip Top Frozen 700g x 6","Brie 1kg aprx","Chicken Jus 25 Brix 2.5kg","Chickpea Miso Miso 800g","Figs - Baby Marinated 2.6kg","Little Green Lentils 650g","Manchego 12 month 3kg aprx","Mayonnaise - Plant Based Aioli 10L","Mushroom Porcini Dry 500g","Mustard - American Golden State 3.8L","Pickled Turnips 1kg","Ras El Hanout 250g","Truffle Carpaccio in EVOO"],"bread spread":["RETAIL TORTILLA - Chicken & avocado 9345556000823","RETAIL BREAKFAST- Ham & Cheese Toastie 9345556001752","RETAIL FINGER SANDWICH BOX - Vegetarian finger sandwich box","RETAIL GLUTEN FREE WRAP - Falafel Vegan Salad 9345556004364","RETAIL SANDWICH - Chicken and avocado (light rye) 9345556000595","Unpackaged MILK BUN- Bacon, egg, tomato relish & tasty cheese","RETAIL SANDWICH - Egg & lettuce (brown) DF/V 9345556000021","RETAIL GLUTEN FREE Sweet Potato WRAP- Vegan Rainbow 9345556001806","Unpackaged sourdough - Three Cheese and tomato toastie","RETAIL SANDWICH - Peri peri chicken & slaw (light rye) 9345556003497","RETAIL GLUTEN FREE SANDWICH - Roast beef (wholemeal) 9345556004319","RETAIL SANDWICH- Roast beef (grain) 9345556000748","Unpackaged Breakfast Spinach, Scrambled Egg, Tomato Relish & Shredded Tasty Cheese","RETAIL BAGUETTE- Turkey & Swiss 9345556001639","RETAIL SANDWICH - Ham, cheese & tomato (white) 9345556000700","RETAIL SANDWICH- Chipotle Pulled Beef & Chutney Sandwich","RETAIL SANDWICH- Italian club (white) 9345556000755","RETAIL TORTILLA - Pesto chicken 9345556000410","RETAIL SALAD 750ml - Chicken Caesar 9345556001516","RETAIL SALAD 750ml - Pumpkin, beetroot & feta 9345556001523","RETAIL TORTILLA - Chicken Caesar 9345556000809","Mexican Chicken Sandwich","Pico de gallo scrambled egg & hash brown wrap","RETAIL TORTILLA- Mexican Chicken 9345556007853","Sandwich - Smoked turkey, cranberry jam, Swiss cheese, cucumber, rocket leaves, pickled onion and mustard (Dijon Mayo)","Chargrilled Vegetables Wrap","RETAIL SANDWICH- Chicken schnitzel (white) 9345556000564","RETAIL TORTILLA- Italian Club 9345556003251","Sandwich Smashed curried egg, dill and chives V DF","Sandwich Smoked salmon, cucumber, capers and cream cheese contains seafood","Wrap - Beef pastrami, provolone cheese, pickled cucumber, mustard, rocket leaves, sauerkraut, horseradish, and dill mayo (Dijon, Horseradish & dill Mayo)","WRAP - Falafel Vegan Salad","Wrap - Smoked turkey, cranberry jam, Swiss cheese, cucumber, rocket leaves, pickled onion and mustard (Dijon Mayo)","Pumpkin Vegen Cheese Wrap GF","Sandwich Poached chicken, iceberg lettuce and grain mustard mayonnaise DF","Sandwich - Beef pastrami, provolone cheese, pickled cucumber, mustard, rocket leaves, sauerkraut, horseradish, and dill mayo (Dijon, Horseradish & dill Mayo)","Sandwich - Smashed curried egg, dill and chives V DF (wholemeal bread)","Smoked Salmon Wrap","Unpackaged Bacon, egg & relish on English muffin","Wrap - Smashed curried egg, spinach leaves, dill, and chives V DF","RETAIL SNACK POT - Eggs & Spinach 9345556000380","Smashed curried egg, dill and chives V DF (wholemeal bread)"],"get fish":["Prawn Cooked TIGER Farmed 16/20 peeled","Salmon Tas Fillet Sides Skin Off Pin Boned BULK","BARRAMUNDI PORTION CUT 180G SKIN OFF","Salmon Skin off Bone out 60g Portion","#Barramundi Skin off Bone out 60g per kg","Oyster Pambula, open","Roe, Salmon Yarra Valley 300gm","Salmon Skin off Portioned 120g - Get Fish","Crab Meat Spanner Cooked FROZEN 500gm QLD","SALMON 80G BLOCK CUT PORTION SKIN OFF","Salmon Atlantic ( TAS ), Portion Cut 180GM Skin Off","Ling Fillet KG","Prawn Meat 20/30 RAW AUS","Prawn King U8 Peel/TOn/Dev","Murray cod portion","Yarra Valley 100g Salmon Roe Jar","YELLOW FIN TUNA - SASHIMI GRADE","Prawn Cutlets Green - Banana 21/25","Prawn King U5 (Whole Weight)","Green King Prawn - U10 - peeled - tail on - deveined","Roe, Flying Fish 500gm","Sydney Rock Oyster OPEN DZ Bistro","WA Crab meat","Aquna Murray Cod 250g Portion, Skin On","Bugs Moreton Bay, Cooked large, CUT","Clam Cloudy Bay Raw FZN Diamond Shell","Crab Meat Spanner RAW FZN 500g","Heads Prawn","KINGFISH SASHIMI SLICED","LOBSTER TAIL IMPORTED","Murray Cod Fillet Skin on","OCEAN TROUT FILLET SIDE SKIN OFF","PACIFIC OYSTERS SHUCKED","Salmon Sashimi Sliced NZ KG","SMOKED SALMON - SLICED","U10 Prawn raw Peeled, Head Off, Tail On, Deveined, Skewered.","Whole Fish Bones","COOKED 10/15 PRAWNS"],"farmer joe's chickens":["THIGH FILLET DICED 3X3CM","TH/FILLET PORTION SK/ON 200GM","BR/FILLET SK/ON 200GM PIECE PRICE","SOUS VIDE BREAST FILLET","TURKEY COOKED SLICED 1KG","DUCK BR/FILLET SK/ON (4PCS/PKT","THIGH FILLET SKIN OFF RANDOM WEIGHT","BR/FILLET PORTION SK/OFF 200GM","Chicken Bones","MID WING DEBONED","BREAST SCHNITZEL 200GM YELLOW PANKO SLICED/30PC","BR/SCHNITZEL 150GM 50PCS","BR/FILLET SK/OFF 150GM PIECE PRICE","BREAST FILLET SLICED 100GM (FOR ROULADE)","CHICKEN & SHALLOT KEBAB 65GRAM","CH/KEBABS 60GM 96PCS","CHICKEN SKIN BIG PIECES","DUCK LIVER","INGHAMS DEVIL WING DINGS 5KG","SPATCHCOCK BUTTERFLIED","DUCK MARYLAND BACK BONE OFF","THIGH MINCE SK/OFF"],"heng australia":["RPR : Veg (Vegan & GF*) 30g x30","Sushi Nigiri : Inari (Tofu) VEGAN GF x 30","Crepe : Roast Duck x30","Gluten Free Sushi : Combo A x40","FRZ Plain Open Bun x200","Rice Paper Roll (L) : Duck (GF*)","RPR (L) : CHK TERI Veg (GF*) 60g x20","RPR (L) : Veg (GF*) 60g x20","RPR : Mixed (GF*) 30g x30","Sushi Cut : Assorted (Chicken, Salmon, Reversal Avocado) (Gluten-Free) x 48","Rice Paper Roll : Chicken Green Papaya (GF*) x30","Crepe: Duck Cucumber (Cone Style) x 30","Mac n Cheese Bite Large Heng 100/CTN","Sushi Roll Cut : Teriyaki Chicken x48","Rice Paper Roll (L) : Chicken Mango (GF) Twin Pack","Rice Paper Roll (L): Veg (Vegan, GF) Twin Pack"],"haverick meats":["Beef Tenderloin Portion Cut 180GRM","Premium Lamb Shoulder Bone Out","Beef Wagyu Brisket Point End MBS 4-5","Premium Lamb Rump Portion Cut CAP OFF 220GRM","Pastrami Sliced","Beef MBS2 + Beef Striploin Whole Bone Out Riverine","Premium Lamb Cutlets","Haverick's Signature Burger Angus Beef 100GRM (50/CTN)","Mortadella Sliced","Beef Tenderloin Portion Cut 250GRM","Lamb Shoulder Rolled Netted","Beef Cheeks Portion Cut 300GRM 100% Trim","Kidman Premium Striploin Portion Cut 250GRM MBS 2 to 3","Beef Brisket Wagyu Diced 4x4 MBS 4-6","Premium Lamb Neck Whole Bone Out","Riverine MBS2+ MSA Tenderloin Portion Cut 180GRM","Beef Short Ribs Whole Bone Out MBS2+ Riverine"],"qcc australia":["CUP PAPER SINGLE WALL 227ML 8OZ KRAFT BIOPAK (CT1000)","CUTLERY PACK FSC WOOD COATED - KNIFE / FORK / NAPKIN BIOPAK (CT400)","Napkin Cocktail Quilted Kraft 240x240mm Ultimate (Ct2000)","SKEWER BAMBOO STICK 95MM (PK250)","CUP PAPER SINGLE WALL 340ML 12OZ KRAFT BIOPAK (CT1000)","LID FLAT PLASTIC FOR BIOCANE SAUCE CONTAINER 60ML CLEAR BIOPAK (CT1000)","Napkin Dinner Quilted Kraft Gt Fold 400x400mm Ultimate (Ct1000)","RACK FOR CUTTING BOARD CHROME 10 SLOT","Dariol Mould Plastic 65x60mm Loyal (Pk50)","GARBAGE BAG 240L H/D CLEAR DEGRADABLE 1415X1125MM ENVIROCHOICE (CT100)","Glove Vinyl Large Blue Powder Free (Pk100)","LID SUGARCANE NATURAL (80MM) FOR 6-12OZ / 230-350ML CUP BIOPAK (CT1000)","Muslin Cloth 100% Cotton 900mm Wide - Per Mtr","Plate Square FSC Wood 115x115mm (10)","VACUUM BAG 180X230MM HEAVY DUTY (PK100)","Vacuum Bag 300x400","Vacuum Sealing Bag 70Um 400x600mm Standard (Pk100)","Bag Paper Brown Flat #2 200mmx200mm","BEARD NET NON WOVEN WHITE FILDES (PK100)","Beerline Cleaner Twin 15L Bracton","BLADE FOR CAN OPENER STANDARD & SUPER BONZER","Fuel Refill Canister 216Hr For Eco-Burner Chafer Heater (Ct6)","GARBAGE BAG 240L HEAVY DUTY BLACK 1450X1150MM (CT100)","Glove Vinyl Extra Large Clear Powder Free (Pk100)","Glove Vinyl Large Clear Powder Free (Pk100)","Glove Vinyl Medium Clear Powder Free (Pk100)","Glove Vinyl Small Clear Powder Free (Pk100)","ICE BAG PLASTIC CLEAR STOCKPRINT 5KG 600X330MM (CT500)","LID PET CLEAR FOR CONTAINER TAKEWAY RECT 500-1000ML CT 300","LID ROUND DOME PLASTIC PET FOR BOWL BIOCANE 24-40OZ BIOPAK (CT400)","SAFETY GLASSES CLEAR HAMMER","Test Paper Strips For Beerlines Bracton (Pk200)","BERETS CRIMPED DISPOSABLE WHITE BASTION (CT1000)","Container Foil Pie Small Perf 136mL 89x19mm (Ct1000)","CONTAINER SAUCE / PORTION BIOCANE 60ML WHITE BIOPAK (CT1000)","Container Takeaway Rect BioBoard 650mL Kraft BioPak (Ct300)","Cream Whipper Charger Bulbs 8.5g Ezywhip (Pk10)","Cup Paper Single Wall 230mL 6oz Kraft Brown BioPak (Ct1000)","Dinner Box Bioboard 178x160x80mm Brown (150)","GLOVE CUT RESISTANT 3/4 COATED BLACK / BLUE SIZE 10 (XL) MAXICUT ULTRA DT","GLOVE CUT RESISTANT 3/4 COATED BLACK / BLUE SIZE 7 (S) MAXICUT ULTRA DT","GLOVE CUT RESISTANT 3/4 COATED BLACK / BLUE SIZE 8 (M) MAXICUT ULTRA DT","GLOVE CUT RESISTANT 3/4 COATED BLACK / BLUE SIZE 9 (L) MAXICUT ULTRA DT","Glove Vinyl Extra Large Blue Powder Free (Pk100)","Glove Vinyl Medium Blue Powder Free (Pk100)","Lid PET Clear For Container Takeaway Rect 500-1000mL BioPak (Ct300)","Popcorn Boxes Board Jumbo 119x190x242mm Movietime (Ct350)","Popcorn Boxes Board Small 85x70x155mm Movietime (Ct650)","Skewer Bamboo Natural 120mm Marine White Pearl Bead (Pk100)","SKEWER BAMBOO STICK 180MM (PK250)"],"sonoma baking company":["Roll Dark Malt Sourdough CBD 65g","Roll White Sourdough CBD 65g","CC - Café Country Bread 1.4kg (Sliced)","Focaccia Rosemary & Olive Oil Tray 2.4kg","Bread Baguette Rustic White","Ciabatta Roll 130g","CBD White Sourdough Baguette Rolls 450g","Brioche Tin 900g","Country White 1.1kg","WHITE SOURDOUGH FICELLE 220g"],"vic's premium quality meat":["STREAKY BACON 3KG PACKET ZAMMIT","VIC'S BLACK LABEL ANGUS PATTIE","BEEF BRISKET POINT END DICED","BEEF MIXED BONES","LAMB CUTLET CAP OFF","VEAL FEET (SPLIT)","LAMB SHOULDER BONELESS","SAUSAGES CHICKEN & TARRAGON","LAMB KOFTA SKEWER","LAMB SHOULDER DICED","PORK HOCKS SMOKED (WHOLE)","SAUSAGES BEEF TOMATO & ONION","VIC'S BEEF PATTIE PASTURE FED","Beef Cheek Trimmed 100% 300-400g approx Graded","BEEF MINCE","BEEF SIRLOIN STEAK","TRANSGLUTAMINASE PROTEIN GLUE","LAMB BACKSTRAP","LAmb riblets","PORK BELLY BONELESS RIND ON","PORK SHOULDER BONELESS SKIN ON","STREAKY BACON","Wagyu Striploin (Whole) Crossbred MS 6 - 7 Lockyer Valley"],"eustralis food & wine":["Bridor Portuguese Tart 60g","Bridor Croissant Mini 30g","Egg White 900ml","Boiron Puree Strawberry 100% 1kg","Boiron Puree Pear 100% 1kg","Bridor Gourmandise Mix Mini 45g","Non Melting Icing Sugar PDM 5kg","Acetate Sheets 60 x 40 cm 25Pkt","Boiron Lemon Puree 1kg","Boiron Mango Puree 100% 1kg","Boiron Puree Apricot 100% 1kg","Boiron Puree Cherry Morello 100% 1kg","Boiron Puree Mirabelle Plum 100% 1kg","Boiron Puree Raspberry","Boiron Puree Red Prickly Pear 1kg","Gluten Free Dinner Rolls 62g","Hug Filigrano Tart Shell Sweet Round Medium 53mm","Fresh As Strawberry Powder 150g","Hug Filigrano Tart Shell Sweet Round Mini 38mm","Ingredium Glucose Powder 1kg #43","PCB Colored cocoa butter Pistachio green 200g (k)","PCB Coloured Cocoa Butter Strawberry 200g (k)","Ponthier Granulated Lime Zest 500g","Strawberry Whole 100g","Boiron Passion fruit puree 1kg","Boiron Puree Blueberry 100% 1kg","Boiron Puree Yuzu 1Kg","Bridor Chocolate Croissant Mini 32g","Bridor Croissant Medium 50g (120)","Bridor Premium Croissant Large 80g","LFR Granulated Lemon Zest 500g","Veliche Chocolate Batons \"8cm\"","Weiss Vegan white chocolate 35% 5kg"],"riverina fresh":["Riverina Fresh Milk Full Cream 2L","Riverina Fresh Cream Thickened 5L","Riverina Fresh Milk Light 2L","Riverina Dairy Natural Yoghurt 10kg"],"raj foods":["MIXED PICKLES","Pappadum Pack of 20X 4 NOS","Tamarind Chutney","Bean Mung (Green)","BIRYANI MASALA","Bread Naan Plain","Butter Chicken powder","CHANA DAL","DAL MIX","FISH CURRY","Green Chutney","Kadai Powder","Kasturi methi","Korma (White) powder","MALAI KOFTA MASALA","MALAI KOFTAS","Medu vada","Nigella(kalonji)","Paneer Cubes Cottage Cheese 1 kg","PANI PURI","SAMBAR SPICE","Toor dal","URAD DAL","Aloo Tikkis (40g)","Samosa Peas and potatoes 75g","Samosa Vege 45g","Noodle Chick Peas Fine (400 g)"],"royal foods aust":["BIO CHEESE BLK FETA 200G","MOROCCAN CAULIFLOWER 50x24g","LOG GIANDUJA CHOC 980g","*PAVLOVA UNDRESSED 48 x 15g","*Mb Choux Bun Red 20X19g","BIO CHEESE SLICES ORIGINAL 200G","DANISH APRICOT G/F 30X70G","BIO CHEESE HALOUMI 200G","BLUEBERRY PANCAKES","ROSTI POTATO SMALL 100x20g","Pumpkin Sausage Roll","WILD LEEK & SPINACH PIE GF"],"m&j chickens australia":["COOKED BREAST O/ROAST SHRD 2KG PKT","COOKED BREAST HALF CHARGRILLED (15PC PKT)","FROZEN FEET (15KG CTN)"],"jb metropolitan distributors":["90G RED ROCK DELI HONEY SOY CHICKEN (x12)","90G RED ROCK DELI SALT & VINEGAR (x12)","90G RED ROCK DELI SEA SALT (x12)","Allen's Jelly Beans 1kg","CADBURY DAIRY MILK CHOC 75G(42","MALTESERS BAGS 140G (12)","SNICKERS BAR 64g (25)","Snickers Fun Size 300g 10 bags","MARS FUN SIZE 320G","40G HARIBO GOLD BEARS (x18)","49G BOUNCE PEANUT (x12)","50G FUNDAY PARTY MIX (x12)","75G PARKERS PRETZELS","KIT KAT FUN PACK 700G","LIQUORICE ALLSORTS 450G (10)","NOBBYS PORKY BITS ORIGINAL 25G","180G TNCC FRUIT CHEWS (12)","190G ALLENS PARTY MIX BAG (x12)","1KG ALLENS JAFFAS","750G ALLENS BANANAS","90G KETTLE CHIPS ORIGINAL (12)","90G KETTLE CHIPS SEA SALT AND VINEGAR(12)","90G KETTLE HONEY SOY CHICKEN (12)","ALLENS PARTY MIX 190G (12)","Allens Snakes 1kg"],"calendar cheese co. .":["Cheese Goat Curd","FING LIME CAV SUNRISE 8X22.5G","Kurrajong Kitchen Grissini 150G","MEREDITH CURD GOAT 1KG","LA Casa Mascarpone 1kg","Valrhona Guanaja 3kg","Sosa Soyawhip 300g","Taleggio 2kg"],"cuisinecorp australia":["Braised Lamb & Olive Empanada (30gx50) CMIS339U","Cheeseburger Spring Rolls (30gx50) CSCR357","Lamb & Vegetable Pasties","Vegetable Tikka Masala (2.5kgx2) PB-BD033-2PK","3 Lentil & Vegetable Curry (2.5kgx2) PB-BD007-2PK","Beef Stroganoff (2.5kgx2) PB-BD023-2PK","Italian Meatballs with Napolitano Sauce (2.5kgx2) PB-BD012-2PK","Sweet Potato, Manchego & Corn Empanada (30gx50) CMIS303","Chicken in Creamy Mushroom Sauce (2.5kgx2) PB-BD047-2PK","Massman Beef Curry","Beef Goulash (2.5kgx2) PB-BD020-2PK","Meat Kibbi (Uncooked) (35gx50) CMED205","Potato & Chickpea Vada Pattie (40gx50) CBF421","Pumpkin & Spinach Calzone (30gx50) CMIS306","Vegetable Con Carne (2.5kgx2) PB-BD005-2PK"],"patchett's pies":["COCKTAIL PASTY MOROCCAN CHICKPEA","QUICHE COCKTAIL SPINACH AND FETTA","PORK & FENNEL ROLL SNACK","COCKTAIL CHICKEN & LEEK PASTY","BEEF & FENNEL ROLL SNACK","CHICKEN & FENNEL ROLL SNACK","BEEF & CARAMLISED ONIONS","COCKTAIL PIE BEEF & BURGUNDY"],"fino foods nsw":["Bresaola (Quattro Stelle) - 2.7kg apx","Vincotto - 750ml 750ml Bottles","Perline - Bocconcini Pearls 1kg Pails Vannella","Australian Mixed Olives - 10kg 6kg Drained Pails","Chilli Tomato Relish 2.3kg","Yuzu Juice - 720ml 720ml Bottles","Bread & Butter Pickles - 5kg 5kg Pails","Dashi Shoyu 500ml Bottles","Dijon Mustard 1kg 1kg Tubs","Dried Orange Slices - FS 250g Packets OTS","Dried Porcini 500g Bags Chefs Choice","Free Range Chicken Liver Pate -150g 6 x 150g Jars","Guindillas (Pickled Basque Peppers) 1.7kg Jars La Catedral de Navarra","Streaky Maple Bacon (Sliced) Ctn 2 x 2.5kg","Calabrese Salami .7kg apx Pieces","Dried Pear - FS 255g Packets OTS","FS - Free Range Chicken Liver Pate Apx 1.5kg","Mixed Olives 7kg 7kg Pails","Muscatels Clusters 4kg"],"reward hospitality":["FOAM SOAP MILD 1000ML S4 TORK PREMIUM (6)","GARBAGE BAG 82LT NATURAL HDPE 950X810MM GEN PURP 250/CTN","KITCHEN TIDY BAG MED WHT 27LT 1000/CTN 50/ROLL 510X600MM","TORK ADVANCE MINI JUMBO TOILET ROLL T2 200MT 12/CTN","TORK ADVANCED 2PLY TOILET ROLL 400SHEET 48/CTN","TORK CENTERFEED ROLL BLUE BASIC 1PLY 20CM X 280MTR 6/CTN","TORK XPRESS HAND TOWEL M/FOLD LOW LINT H2 209SHX21PKT/CTN","TORK XPRESS SLIMLINE TOWEL 24X21CM 21PKT X 185SH/PKT","1PLY DISPENSER XPRESSNAP CAFÉ NATURAL 6000/CTN 21.6X21.6CM","1PLY DISPENSER XPRESSNAP NATURAL 500/PKTX12/CTN 21X33CM","HANDLE ALUMINIUM 1.35MX25MM GREEN W/- THREAD","MOP HEAD 400GM W/- PLASTIC FERRULE BLUE COTTON","MOP HEAD 400GM W/- PLASTIC FERRULE GREEN COTTON","MOP HEAD 400GM W/- PLASTIC FERRULE RED COTTON","TORK FOLDED WIPER H/DUTY BLUE 3PLY 32X38CM 200SHEET/CTN","BIB APRON PVC LONG BLK 1200X890MM","FACE SHIELD IMPACT RESISTANT CLR LENS FULL FACE SHIELD","GARBAGE BAG 120LT GREEN MDPE 940X1100MM 200/CTN NEXT GEN","GARBAGE BAG 240LT GREEN MDPE 1150X1440MM 100/CTN NEXT GEN","GARBAGE BAG 82LT GREEN MDPE 810X950MM 250/CTN NEXT GEN","GRIDDLE BRICK 90X100X200MM SOFT (12)","PIPING BAG DISPOSABLE 510X260 BLUE 100/ROLL","SCOURER PAD POT N PAN AQUA 88 125X90MM (40)"],"f. mayer (imports)":["Callebaut 811 Dark Chocolate 10kg","Callebaut W2 White Chocolate 10kg","Callebaut cocoa butter 3kg (in chips)","Ravifruit Lemon Zest 500g","La Rose Noire Single Origin Chocolate Shell Small 100 pieces","MAYERN MILK 35% COUVERTURE 2X5KG","MAYERN WHITE 29% COUVERTURE 2X5KG","Pistachio Papi Smooth 5kg","Ravi Mango 5 x 1kg","5kg callebaut caramel fill","La Rose Noire Savoury Tart Shell Large 45 pieces","La Rose Noire Vegan Gluten Free Tart Shell Large Round 45 pieces","MAYERN DARK COUVERTURE 55% 2X5KG"],"repertoire culinaire australia":["Agar Agar Powder LF130A Louis François 1kg Pot","Frozen Fruit Puree Strawberry Unsweetened Sicoly 1kg Tub","Frozen Fruit Puree Lemon Sweetened Sicoly 1kg Tub","Pectin 325 Nh 95 LF1630A Louis François 1kg Pot","Frozen Fruit Puree Apricot Unsweetened Sicoly 1kg Tub","Frozen Fruit Puree Mango Unsweetened Sicoly 1kg","Frozen Fruit Puree Rhubarb Sicoly 1kg Tub","Vanilla Paste Premium Chef 1kg Pot","Frozen Fruit Puree Japanese Yuzu Sicoly 1kg Tub","Frozen Fruit puree Raspberry Alliance Unsweetened 1kg Sicoly 1kg","Frozen Fruit Puree Wild Blueberry 1kg Sicoly 1kg Tub","Xanthan Gum 80 (2-5gkg) Louis François 1kg Pot"],"diversey australia":["SUMA SURE LINK SPECIAL L4 DISH WASHING 5LT","SUMA GRILL D9 2LT","SUMA REVOFLOW CLEAN P5 4.5KG","SUMA SURE LINK CRYSTAL A8 5LT","TASKI DIVERFLOOR FLOOR CLEANER 2 X 5LT","GO GETTER 750ML","GP SPOTTER 946ML","SUMA ALU L10 DISHWASHING DETERGENT 5LT","SUMA BREAK UP JF D3.5 CONC DEGREASER 2.5LT","SUMA DEGRESAN 9X750ML 3 TRIGGER","SUMA LIGHT D1.2 HAND DISH WASH 5LT","SUMA REVOFLOW CLEAR A11 4LT","TASKI GOOD SENSE FRESH JF 2.5L","SUMA SHINE K2 DESTAINER POWDER 10KG","SUMA SOAK K7 10KG"],"lotus and ming t/a land of plenty food co":["Braised Beef & Olive Empanada (80 g ) 40pcs","Croquette - Potato, Pea and Parmesan - 100 per box","Tart Caramelised onion and camembert 35g (60/Box)","Beef Rendang Croquettes 40 g (80pcs)","Lamb Pithivier 70g(50)","Beef Pithivier -LOP 60/BOX","Spring Roll Peking Duck LOP 100pc"],"mallia industries t/a urbun bakery":["Gluten Free and Vegan Slider Bun - Box of 60","Gluten Free and Vegan Milk Bun - Box of 30","Sliced Potato Bun (85g) - Box of 30","Bun Brioche Sliced Slider 60/CTN","Bun Sliced T2 Milk bun 80g Nidi (BOX OF 30)","Milk Bun Slider - Box of 60","Sliced Milk Bun Slider - Box of 60","Sliced Potato Bun (85g) - Glazed - Box of 30"],"the plant pantry":["Upfield - Flora Plant Cream 15% Cooking (NO WHIP) - 8 X 1L","Green Vie - Cheddar Block - 2.5kg","Green Vie - Cheddar Slices -1kg","Green Vie -Grated Parmesan Flavour Cheese - 1kg","Nuttelex - Original Blend 63% Fat - 15kg","Upfield - Flora Plant Cream 31% - 1L","BUDS - Burgers FS Carton - 36 x 125g"],"shepherd's artisan bakehouse":["OZ Premium Meat Pie 160g (48 pack)","Spinach & Ricotta Roll 150g Box 5","Mini Bar Cakes – Coconut Raspberry box 10","Mini Bar Cakes – Banana box 10","Triple Choc Brownie (GF,DF) (6pcs)"],"the pastry lounge":["Tart Gluten Free Vegan Mushroom & Thyme 67mm","GF DF Egg Free Vegan FF Vegetable Pie 60g","Pie Canape Mini Reuben Pot Pie 60g","Bun Jackfruit Steamed GF Vegan","Moroccan Wellington Portion Size 60g Vegan Gluten Free","GF Vegan Patatas Bravas Croquette","GF Vegan Savoury 67mm Tart Shell BOX 100","Gingered Chicken & Spring Onion Dumpling","Mediterranean Vegetable Focaccia 55g","Tart Maple Carrot Parsnip Vegan GF 67mm Nut-Free","Cauliflower and tahini fattaya (smaller version as discussed)"],"hong australia corporation":["HAC FRIED ONION/SHALLOT 1KG","JAP BAMBOO LEAF SHEET 100S","COCK LEMON GRASS CRUSH 500G","COCK TARO PEELED FROZEN","HINODE MIRIN 1.8LT","LKK CHILLI GARLIC SCE 1.05KG","LKK SOY DARK PREMIUM 1.9LT","ROYLES SLICED SHIITAKE MUSHROOM 500G"],"lewis' continental kitchen":["1 X vegetarian: cajun spiced tofu, cauliflower with rich tomato mole saice, sweet corn and black bean salsa No mugs - no cutlery","o 3 x cajun spiced chicken with rich tomato mole saice, sweet corn and black bean salsa No mugs - no cutlery","o Moroccan spiced vegetable Cornish pasties with smoky tomato relish o No mugs - no cutlery,","zesty lmon madelaine, strawberry o no mug - no cutlery","Delivery","Wine Glasses","blueberry and citrus muffin with brown sugar crumble o mug w tea selection, dairy free creamer, sugar,","Mezanot baguette roast chicken, cranberry jam, DF swiss cheese, cucumber and lettuce o mug w tea selection, dairy free creamer, sugar,","o butternut pumpkin pesto tartlet with whipped DF feta, caramelised onion, toasted pepita seeds o chicken vol-au-vent, black truffles mayo, olive tapenade, black garlic o potato, pea, DF parmesan croquette with basil sugo sauce","o mug w tea selection, dairy free creamer, sugar,","salad o Moroccan style chickpea salad with carrots, cucumber, toasted pecan nuts, parsley, dates Level 1, 91 Riley Street Darlinghurst. NSW. 2010 Australia Phone: 61 2 9365.5421 Orders + Inquiries: orders@lewiskosher.com - Aaccounts: Karyn@lewiskosher.com web: lewiskosher.com Page2 mezanot o wrap - smashed curry egg, spinach leaves, diill, chives Main o Plant based - tofu, baby corn, green beans Spanish onion, spring onions, coriander, Sichuan peppercorn, mushroom, jasmine rice, bean sauce Dessert o Hazelnut chocolate mousse cake with chocolate glaze o mug w tea selection, dairy free creamer, sugar,"],"quality centre food services":["Gnocchi gluten free vegan 2.4kg Carton","PASTA ITALIA FROZEN GOURMET SPINACH AND RICOTTA RAVIOLI 750 G [10/CTN]","PASTA ITALIA FROZEN GOURMET BUFFALO RICOTTA PEA RAVIOLI [5KG/CTN]","PASTA ITALIA FROZEN PUMPKIN GNOCCHI 750 G [10/CTN]","PASTA ITALIA FROZEN ROASTED PUMPKIN RAVIOLI 750 G [10/CTN]"],"tea too":["English Breakfast 200pk Foil","Sencha 200pk Foil","Just Peppermint 200pk Foil","Earl Grey 200pk Foil","Lemongrass &amp; Ginger 200pk Foil","English Breakfast 60pk Tin"],"master australia":["Alcohol Wipes 100s Packet","BLADES - LONG HDL SCRAPER R00305","Sansol","MULTI PURPOSE SOSAFE GRAFFITI REM. 10x1LTR","01154500 01154500 01155000 750ML TERSANO SPRAY BOTTLE","01154500 01155000 TERSANO FB STABILISER 24HR","01155000 MAKITA BATTERY 18V 5.0AH","BATTERY - SUITS SUPERPRO BP001BP01A01","Chemical Eye wash refill","CITRUS CLEAN 5lt","SCOURER SPONGE ERASER WHT 110X70X40MM (16)","Spill kit"],"big mouth foods":["PREMIUM SUSHI PACK DELUXE SUSHI & NIGIRI 7pcs 4xCalifornia Sushi, 1xSalmon, 1xPrawn & Inari Nigiri (240 GRAMS)","NIGIRI - SASHIMI SALMON (30g)","Vietnamese Rice Paper Rolls Veggie with chili sauce 2 PACK 180 GRAMS"],"coppertree farms":["CopperTree Unsalted cultured butter discs 12.5kg box","CopperTree Farms Creme Fraiche 2LT"],"salumi australia":["Ham Prosciutto Cotto Sliced 1kg"],"seven miles coffee roasters":["Seven Miles Cat's Pyjamas Blend Beans 1kg &ndash; 10 kilos","Seven Miles Gusto Manana1 kg : 10x1kg ctn","COFFEE GROUND DELANO DECAF WP ACO GROUND 250GM","Seven Miles Syrup Caramel 750ml","Seven Miles Syrup Vanilla 750ml","RAW SUGAR - 2000 sachets per box","Seven Miles Chai Spice Powder 1kg"],"mmmore":["Dark Chocolate Chips 15kg","Blueberry Lemon Fingers 120g (BX of 6)","Choco Power Squares 120g (BX of 6)","Dry Roasted Blanched Hazelnuts 3 kg","Raspberry Power Squares 120g (BX of 6)","Tahini Seed Bar 62g Wrapped","Vanilla Power Buttons 120g (BX of 6)","Raspberry Bite 33g Individually Wrapped (32)"],"pasteles bakehouse australia":["Tart Shell Savoury GF, VE 200/box - Pasteles","Flaky Size 2 Flower 50x18mm Pastry Shell 100/box","Vol Au Vent Size 3 Round 120 / box","Size 1 Round Tart Shell Savoury GF, VE 200/box - Pasteles"],"the berry man (aus)":["Strawberry Puree 12x1kg","Acai 10kg bucket","Diced Dragonfruit","Mango Puree 12x1kg","Passionfruit pulp 12x1kg","Raspberry 4x2.5kg","Raspberry Puree 12x1kg"],"socrates distributors":["Coconut Water 330ml Raw (12)","Noahs Carrot Apple Ginger Veggie Juice 260ml","Noahs Green Apple Peach 260ml","Evian Water 500ml (24)","NOAHS APPLE WATERMELON MINT JUICE 10+1 260ML"],"juice and co":["Juice Orange 250ml","Juice Apple 250ml","Juice Apple 2ltr","Juice Orange Pulp Free 2ltr"],"mussett holdings":["Mushroom Mussett 2kg Farm Mix","Musset Mixed Oyster - Blue, White, Gold kg"],"aligned foods t/a kuranda wholefoods":["Kuranda Protien Bar-Chia & Quinoa 40g (16)","Kuranda Protien Bar-Chia & Berry 40g (16)"],"crumble (pepe saya)":["20gm Salted Cultured Butter Portions Cut (50)","1000 Custom Labels"],"vilis family bakery":["CK Vili Bites Combo PKT3*20","Spinach &amp; Ricotta cheese roll 150 gm (Halal) EA"],"baked and co":["Cheese and Spinach Burek 75g"],"jfc australia co":["KKM Gluten Free Shoyu 18L","AZUMA Masago Arare 300g","KKM Usukuchi Shoyu BIB 18L","Matcha Powder 500g","MITAKE Irigoma Shiro 12/1kg","UOGASHI Chuka Wakame 4/2kg"],"nomad distribution":["La Hoguera Jamon Serrano Duroc 500g","La Boqueria ( Mallorquina ) Sobrassada","La Boqueria Anis Grande FSslc-500g"],"gomaps trading":["Bong Chef Pickled Radish (Pouch) 1KG x 10","Dumpling CJWang Gyoja Chicken Dumpling"],"indigiearth":["Lemon Myrtle Olive Oil","Ground Bush Tomato 50g"],"supagas":["LPG 15kg"],"julianne's kitchen":["Chicken and Madeira Pate"],"nespresso australia":["Coffee Pod Leggero Light Green Nespresso","Coffee Pod Lungo Decaffeinato Light Red Nespresso","Coffee Pod Lungo Forte Dark Brown Nespresso","Coffee Pod Ristretto Intenso Black Nespresso"],"pac trading":["Boat Oar Skewer Bamboo 90mm 5000pc/ctn","Heavy Duty Bamboo Wipes - Blue"],"popsy popcorn company nsw":["Pre-popped Popcorn 900G-1kg"],"amanda hyde page t/a brother mountain macadamias":["Macadamia 1kg Size Chips Blend 6/7 Smaller pces 10kg Ctn"],"apromo trading":["1kg Jansen Paste Vanilla with Seeds","Curvy leaves 144pc","Salted Butter Caramel Chips"],"euromaster smallgoods & fines foods":["Beef Frankfurt 95gm, 200mm long"],"m & g oyster supplies t/as m&g seafood wholesalers":["PRAWN-CUTLET LOCAL RAW KING 21/25 FROZEN 1KG","PRAWN-PEELED COOKED HEAD OFF TAIL ON 10/15"],"oatley fine wine merchants":["Chain of Fire Pinot Grigio 750mL","Montrose Black Shiraz 21"],"abco products":["Sebo Dart Paper Bags 7029 PK/ 10 - CTN 14 PKs"],"frozen distributor network fka unilever australia":["MAGNUM CLASSIC"],"game farm":["SPATCHCOCK BUTTERFLY LARGE - 5P"],"jannei":["Cheese Chevre Bent Back ChevreJannei","Cheese Goat Buche Blanc Fresh Goat Cheese Log"],"marydias":["Chipotle in Adobo Sauce a10 3 kg"],"young & rashleigh wine merchants":["Shiraz Printhie Topography 750ml","Sparkling Printhie 750ml"],"block 11 organics":["Eshallots Block 11"],"cottenham services":["Rose De Iuliis 750ml"],"dalwood operation":["Sparkling Dalwood Hunter River NV ( SCREW CAP ) 750ml"],"hong kong dim sim kitchen / yeboro":["Mini BBQ Pork Buns 144 ctn"],"hudson's gm t/a hudson's bakery":["gluten free dinner rolls are 55-60g 20pc"],"hungerford hill wines":["Hungerford Hill Pinot Gris Tumbarumba"],"indigenous beverages australia t/a waddi springs":["Waddi 15L Spring Water RETURNABLE Bottle"]};
+function poSupplierHistoryKey(n){ return String((typeof poSupplierShort === 'function' ? poSupplierShort(n) : n) || '').toLowerCase(); }
+function poSupplierPlausible(supplier, task){
+  if (typeof PO_SUPPLIER_HISTORY === 'undefined' || !PO_SUPPLIER_HISTORY) return true;
+  const key = poSupplierHistoryKey(supplier);
+  if (!Object.prototype.hasOwnProperty.call(PO_SUPPLIER_HISTORY, key)) return true;
+  const prods = PO_SUPPLIER_HISTORY[key] || [];
+  const tok = typeof task === 'string' ? poTokens(task) : (task || []);
+  for (let i = 0; i < prods.length; i++){
+    if (poScoreInfo(tok, poTokens(prods[i])).score >= PO_FILL_MIN) return true;
+  }
+  return false;
+}
 function poMatchFor(task, opts){
   opts = opts || {};
   const functionDate = opts.functionDate || null;
   const forFill = !!opts.forFill;   // Ref# box on original PT: never fill without a valid window match
   if (!POS.length) return null;
   if (!poMatchCache) poMatchCache = {items: poAllItems(), byKey: {}};
-  const cacheKey = ingKey(task) + '|' + (functionDate || '') + '|' + (forFill ? 'F' : 'S');
+  const prefSup = poPreferredSupplier(task);
+  const cacheKey = ingKey(task) + '|' + (functionDate || '') + '|' + (forFill ? 'F' : 'S') + '|' + (poIsShortShelfExempt(task) ? 'E' : 'N') + '|S:' + String(prefSup || '').toLowerCase();
   if (poMatchCache.byKey[cacheKey] !== undefined) return poMatchCache.byKey[cacheKey];
-  if (poIsInHouse(task)) return (poMatchCache.byKey[cacheKey] = {status:'sub'});
+  if (poIsNonPurchased(task)) return (poMatchCache.byKey[cacheKey] = {status:'sub'});
   const tok = poTokens(task);
   const cands = [];
   poMatchCache.items.forEach(it=>{
-    const sc = poScore(tok, it.tok);
+    const info = poScoreInfo(tok, it.tok);
+    const sc = info.score;
     if (sc <= 0) return;
     const daysBefore = functionDate ? poDaysBefore(it.po && it.po.delivery, functionDate) : null;
-    cands.push({item: it, score: sc, daysBefore});
+    cands.push({item: it, score: sc, daysBefore, kind: info.kind || ''});
   });
-  // 4.8.22: all in-window deliveries for this ingredient, nearest to BAT/event first
+  // 4.8.35-r11: collect allowed deliveries. Ordinary: day-3 only, else day-4 only.
+  // Exempt (microherbs/fish): 0..2 on/before; prefer closest. HENG supplier lines: 0..1 only.
   function poCollectInWindow(list, minScore){
-    const win = (list || []).filter(c=>c.daysBefore !== null && c.daysBefore >= 0 && c.daysBefore <= PO_DELIVERY_WINDOW_DAYS && c.score >= minScore)
-      .slice()
-      .sort((a,b)=>(a.daysBefore - b.daysBefore) || (b.score - a.score));
+    const allowed = (list || []).filter(c=>c.score >= minScore && poDeliveryAllowed(c.daysBefore, task, c.item) && poSupplierPlausible(c.item && c.item.supplier, task));
+    if (!allowed.length) return {items: [], daysBefore: null, score: 0};
+    let chosen;
+    // Prefer non-HENG matches when any qualify; otherwise use HENG (closest 0 then 1).
+    const nonHeng = allowed.filter(c=>!poIsHengSupplier(c.item && c.item.supplier));
+    const pool = nonHeng.length ? nonHeng : allowed;
+    const aff = c => poSupplierAffinity(prefSup, c.item && c.item.supplier);
+    // Prefer supplier shown on PT whenever it matches a candidate (Gerard r13).
+    const withPref = prefSup ? pool.filter(c => aff(c) > 0) : [];
+    const rankPool = withPref.length ? withPref : pool;
+    if (!nonHeng.length){
+      chosen = rankPool.slice().sort((a,b)=>(aff(b)-aff(a)) || (a.daysBefore - b.daysBefore) || (b.score - a.score));
+    } else if (poIsShortShelfExempt(task)){
+      // fish/micro: closest on/before (0 then 1 then 2); PT supplier first
+      chosen = rankPool.slice().sort((a,b)=>(aff(b)-aff(a)) || (a.daysBefore - b.daysBefore) || (b.score - a.score));
+    } else {
+      // Prefer day-3, then day-4; perishable may also have 0–2 — fall back by score then near-3
+      const d3 = rankPool.filter(c=>c.daysBefore === PO_DELIVERY_PREF_DAYS);
+      const d4 = rankPool.filter(c=>c.daysBefore === PO_DELIVERY_ALT_DAYS);
+      const pref = d3.length ? d3 : d4;
+      const base = pref.length ? pref : rankPool;
+      chosen = base.slice().sort((a,b)=>(aff(b)-aff(a)) || (b.score - a.score) || (Math.abs(a.daysBefore - PO_DELIVERY_PREF_DAYS) - Math.abs(b.daysBefore - PO_DELIVERY_PREF_DAYS)));
+    }
     const seen = new Set(), items = [], days = [];
-    win.forEach(c=>{
+    chosen.forEach(c=>{
       const k = String(poSupplierShort(c.item.supplier)||'').toLowerCase() + '|' + String((c.item.po && c.item.po.delivery) || '');
       if (seen.has(k)) return;
       seen.add(k);
       items.push(c.item);
       days.push(c.daysBefore);
     });
-    return {items, daysBefore: days.length ? days[0] : null, score: win.length ? win[0].score : 0};
+    return {items, daysBefore: days.length ? days[0] : null, score: chosen.length ? chosen[0].score : 0, kind: chosen.length ? (chosen[0].kind || '') : ''};
   }
   function poAttachBox(res){
     if (!res) return res;
@@ -3724,23 +4206,29 @@ function poMatchFor(task, opts){
   }
   const link = poLinks[ingKey(task)];
   let res;
+  const noWinReason = poIsShortShelfExempt(task)
+    ? 'no delivery on/before BAT within 0–2 days (microherbs/fish)'
+    : (poIsPerishable(task)
+      ? 'no delivery within 0–4 days before BAT (fresh/perishable; prefer 3|4)'
+      : 'no delivery 3 or 4 days before BAT (dry goods; HENG suppliers: 0–1 only)');
   if (link === 'none') res = {status:'none', manual:true};
   else if (link && poMatchCache.items.find(i=>(i.po.req+'#'+i.n)===link)){
     const item = poMatchCache.items.find(i=>(i.po.req+'#'+i.n)===link);
-    if (functionDate && !poDeliveryInWindow(item.po && item.po.delivery, functionDate))
-      res = {status:'nodelivery', reason:'no delivery within 3 days', item, score:1, manual:true, daysBefore: poDaysBefore(item.po && item.po.delivery, functionDate)};
+    if (functionDate && !poDeliveryInWindow(item.po && item.po.delivery, functionDate, task, item))
+      res = {status:'nodelivery', reason:noWinReason, item, score:1, manual:true, daysBefore: poDaysBefore(item.po && item.po.delivery, functionDate)};
     else res = poAttachBox({status:'ok', item, items:[item], score:1, manual:true, daysBefore: functionDate ? poDaysBefore(item.po && item.po.delivery, functionDate) : null});
   } else {
-    const nameHits = cands.filter(c=>c.score >= PO_CHECK);
+    const fillMin = forFill ? PO_FILL_MIN : PO_OK;
+    const nameHits = cands.filter(c=>c.score >= (forFill ? PO_FILL_MIN : PO_CHECK));
     if (functionDate){
-      const okPack = poCollectInWindow(cands, PO_OK);
-      const checkPack = poCollectInWindow(cands, PO_CHECK);
+      const okPack = poCollectInWindow(cands, fillMin);
+      const checkPack = forFill ? {items:[]} : poCollectInWindow(cands, PO_CHECK);
       if (okPack.items.length)
-        res = poAttachBox({status:'ok', items: okPack.items, score: okPack.score, daysBefore: okPack.daysBefore});
+        res = poAttachBox({status:'ok', items: okPack.items, score: okPack.score, daysBefore: okPack.daysBefore, matchKind: okPack.kind || ''});
       else if (checkPack.items.length)
         res = poAttachBox({status:'check', items: checkPack.items, score: checkPack.score, daysBefore: checkPack.daysBefore});
       else if (nameHits.length)
-        res = {status:'nodelivery', reason:'no delivery within 3 days', best: poPickBestCand(nameHits), score: (poPickBestCand(nameHits)||{}).score || 0};
+        res = {status:'nodelivery', reason:noWinReason, best: poPickBestCand(nameHits), score: (poPickBestCand(nameHits)||{}).score || 0};
       else
         res = {status:'none', best: poPickBestCand(cands)};
     } else if (forFill){
@@ -3751,6 +4239,12 @@ function poMatchFor(task, opts){
       const best = poPickBestCand(cands);
       res = !best || best.score < PO_CHECK ? {status:'none', best} : poAttachBox({status: best.score >= PO_OK ? 'ok' : 'check', items:[best.item], score: best.score});
     }
+  }
+  if (res && poFreshMissWarn(task, res)){
+    res.warn = true;
+    res.warnReason = res.reason || (res.status === 'none'
+      ? 'fresh/perishable: no PO name match to try within 0–4 days'
+      : 'fresh/perishable: no delivery within 0–4 days before BAT');
   }
   return (poMatchCache.byKey[cacheKey] = res);
 }
@@ -3791,21 +4285,22 @@ function poChipHtml(r){
   if (!poInViews) return '';
   const m = poMatchFor(r.task, {functionDate: getEventDateStr(r.dish)}); if (!m || m.status==='sub') return '';
   if (m.status==='none') return ' <span class="po-chip none" title="No line on the uploaded purchase orders matches this ingredient.">no PO</span>';
-  if (m.status==='nodelivery') return ' <span class="po-chip none" title="A PO line matches by name, but no requisition delivery is within 3 days before the function.">no delivery within 3 days</span>';
+  if (m.status==='nodelivery') return ' <span class="po-chip none" title="' + escapeHtml(m.warnReason || 'A PO line matches by name, but no requisition delivery is in the allowed window (perishable 0–4 prefer 3|4; microherbs/fish 0–2; HENG 0–1).') + '">' + (m.warn ? '⚠ fresh: no delivery in 0–4 days' : 'no delivery in window') + '</span>';
+  if (m.status==='none' && m.warn) return ' <span class="po-chip none" title="' + escapeHtml(m.warnReason || 'fresh/perishable with no PO match in 0–4 days') + '">⚠ fresh: no PO in 0–4 days</span>';
   const it = m.item, po = it.po;
   const tip = `${it.supplier}${po.poNumbers.length?' · PO '+poNumberText(po):''} · line ${it.n}: ${it.desc} · ${it.qty!==null?it.qty+' '+it.uom:''} · delivery ${po.delivery}${m.status==='check'?' — weak name match, please check':''}`;
   return ` <span class="po-chip ${m.status}" title="${escapeHtml(tip)}"><b class="po-ref-l">REF</b> ${escapeHtml(poRefText(it))}${m.status==='check'?' (check)':''}</span>`;
 }
 function poStats(){
-  const keys = new Set(), used = new Set(); let ok = 0, check = 0, none = 0, nodelivery = 0;
+  const keys = new Set(), used = new Set(); let ok = 0, check = 0, none = 0, nodelivery = 0, freshWarn = 0;
   ROWS.forEach(r=>{ const k = ingKey(r.task)+'|'+ (getEventDateStr(r.dish)||''); if (!k || keys.has(k)) return; keys.add(k);
     const m = poMatchFor(r.task, {functionDate: getEventDateStr(r.dish)}); if (!m || m.status==='sub') return;
     if (m.status==='ok'){ ok++; used.add(m.item.po.req+'#'+m.item.n); }
     else if (m.status==='check'){ check++; used.add(m.item.po.req+'#'+m.item.n); }
-    else if (m.status==='nodelivery') nodelivery++;
-    else none++; });
+    else if (m.status==='nodelivery'){ nodelivery++; if (m.warn) freshWarn++; }
+    else { none++; if (m.warn) freshWarn++; } });
   const unusedLines = poAllItems().filter(it=>!used.has(it.po.req+'#'+it.n));
-  return {total: keys.size, ok, check, none, nodelivery, unusedLines};
+  return {total: keys.size, ok, check, none, nodelivery, freshWarn, unusedLines};
 }
 function poLinkSet(encTask, val){ const k = ingKey(decodeURIComponent(encTask)); if (val) poLinks[k] = val; else delete poLinks[k]; try{ localStorage.setItem(PO_LINK_KEY, JSON.stringify(poLinks)); }catch(e){} poMatchCache = null; render(); }
 function poPanelHtml(){
@@ -3818,14 +4313,14 @@ function poPanelHtml(){
       <h3 style="margin:0;">🧾 Requisitions (${POS.length})</h3>
       <button class="ghost" type="button" onclick="clearPOs()">Clear requisitions</button>
     </div>
-    <div class="meta" style="margin:6px 0;">The supplier and delivery date fill the <b>Ref #</b> box only when the requisition delivery is within 3 days before that dish's BAT/function date (on the day or 1–3 days prior). If the same item has several deliveries in that window, all are listed nearest-first. See <b>📖 Original PTs</b> / <b>📖 View original</b>.</div>
+    <div class="meta" style="margin:6px 0;">The supplier and delivery date fill the <b>Ref #</b> box only when the requisition delivery is <b>3 or 4 days before</b> that dish's BAT/event date (prefer 3). Microherbs, fish and seafood (incl. oysters; Get Fish / seafood suppliers) may use 0–2 days before (closest on/before). <b>HENG</b> suppliers: on the day or day before only (0–1). Tap water, ice, boiling water and sub-recipes stay blank. See <b>📖 Original PTs</b> / <b>📖 View original</b>.</div>
     <table class="po-table"><thead><tr><th>PO number(s)</th><th>Delivery</th><th>Suppliers</th><th>Lines</th><th>File</th></tr></thead><tbody>
     ${POS.map(po=>`<tr><td><b>${po.poNumbers.length?escapeHtml(poNumberText(po)):'no PO number'}</b>${po.req?'<div class="meta">'+escapeHtml(po.req)+'</div>':''}${po.subject?'<div class="meta">'+escapeHtml(po.subject)+'</div>':''}</td><td>${escapeHtml(po.delivery||'—')}</td><td>${escapeHtml([...new Set(po.items.map(i=>i.supplier))].join(', '))}</td><td>${po.items.length}</td><td class="meta">${escapeHtml(po.file||'')}</td></tr>`).join('')}
     </tbody></table>
-    ${st ? `<div class="po-stats"><b>${st.ok}</b> of ${st.total} ingredients matched to a PO line${st.check?`, <b>${st.check}</b> to check`:''}${st.nodelivery?`, <b>${st.nodelivery}</b> no delivery within 3 days`:''}, <b>${st.none}</b> with no PO. ${st.unusedLines.length} PO line(s) not used by any recipe.</div>` : '<div class="meta">Upload the production tools to match their ingredients to these orders.</div>'}
+    ${st ? `<div class="po-stats"><b>${st.ok}</b> of ${st.total} ingredients matched to a PO line${st.check?`, <b>${st.check}</b> to check`:''}${st.nodelivery?`, <b>${st.nodelivery}</b> no delivery in window`:''}${st.freshWarn?`, <b>⚠ ${st.freshWarn}</b> fresh with no match in 0–4 days`:''}, <b>${st.none}</b> with no PO. ${st.unusedLines.length} PO line(s) not used by any recipe.</div>` : '<div class="meta">Upload the production tools to match their ingredients to these orders.</div>'}
     ${listRows.length ? `<details class="po-fix"><summary>Check or link ingredients (${listRows.length})</summary>
-      ${listRows.map(x=>{ const t=x.task; const m = poMatchFor(t, {functionDate:x.functionDate}); const flag = m.status==='check'?'<span class="po-chip check">check</span>':(m.status==='nodelivery'?'<span class="po-chip none">no delivery within 3 days</span>':'<span class="po-chip none">no PO</span>'); return `<div class="row" style="gap:8px; align-items:center; margin:4px 0;"><span style="flex:0 0 300px;">${escapeHtml(t)} ${flag}</span>
-        <select onchange="poLinkSet('${encName(t)}', this.value)"><option value="">${m.status==='check'?'Suggested: '+escapeHtml(m.item.supplier+' · '+m.item.desc):(m.status==='nodelivery'?'Name match outside 4-day window':'— not on a PO —')}</option><option value="none" ${m.manual&&m.status==='none'?'selected':''}>Not on a PO</option>${opts.map(i=>`<option value="${escapeHtml(i.po.req+'#'+i.n)}">${escapeHtml(i.supplier+' · '+i.desc+' ('+(i.qty!==null?i.qty+' '+i.uom:'')+') · del '+(i.po.delivery||'?'))}</option>`).join('')}</select></div>`; }).join('')}
+      ${listRows.map(x=>{ const t=x.task; const m = poMatchFor(t, {functionDate:x.functionDate}); const flag = m.status==='check'?'<span class="po-chip check">check</span>':(m.status==='nodelivery'?'<span class="po-chip none">no delivery in window</span>':'<span class="po-chip none">no PO</span>'); return `<div class="row" style="gap:8px; align-items:center; margin:4px 0;"><span style="flex:0 0 300px;">${escapeHtml(t)} ${flag}</span>
+        <select onchange="poLinkSet('${encName(t)}', this.value)"><option value="">${m.status==='check'?'Suggested: '+escapeHtml(m.item.supplier+' · '+m.item.desc):(m.status==='nodelivery'?'Name match outside allowed delivery window':'— not on a PO —')}</option><option value="none" ${m.manual&&m.status==='none'?'selected':''}>Not on a PO</option>${opts.map(i=>`<option value="${escapeHtml(i.po.req+'#'+i.n)}">${escapeHtml(i.supplier+' · '+i.desc+' ('+(i.qty!==null?i.qty+' '+i.uom:'')+') · del '+(i.po.delivery||'?'))}</option>`).join('')}</select></div>`; }).join('')}
     </details>` : ''}
     ${st && st.unusedLines.length ? `<details class="po-fix"><summary>PO lines not used by any recipe (${st.unusedLines.length})</summary><ul>${st.unusedLines.map(i=>`<li>${escapeHtml(i.supplier)} · ${escapeHtml(i.desc)} · ${i.qty!==null?escapeHtml(i.qty+' '+i.uom):''} <span class="meta">(${escapeHtml(i.po.req)})</span></li>`).join('')}</ul></details>` : ''}
   </div>`;
@@ -4219,7 +4714,7 @@ function pdfParseAllPages(pagesItems){
     // A sub-recipe marker can sit anywhere in the title, not just at the very end —
     // e.g. "Native spiced eggplant(sub) GF VE" or "Caper yoghurt sauce(SUB)KG" — so
     // check the whole title, not just its trailing characters.
-    const isSubRecipe = /\(sub\)/i.test(title);
+    const isSubRecipe = poIsSubRecipePage(title, categories);
     return {startPage:u.startPage, title, categories, ingredients, yield:yld, batDate, isSubRecipe};
   });
   const dishes = [];
@@ -4408,9 +4903,18 @@ async function handlePdfFiles(fileList, opts){
         }
         // One image per page belonging to this dish: its own front page, plus every
         // sub-recipe's own page — so the whole production tool for this dish is on hand.
-        pdfSnapshots.push({dishTitle, pageIndex: d.main.startPage, pages: pageObjs, items: pagesItems, fileName: file.name, pageLabel: 'Main page'});
+        const mainSub = !!d.main.isSubRecipe;
+        const mainSubName = mainSub ? (subRecipeShortName('', d.main.title) || d.main.title) : '';
+        const mainSets = (d.main.itemSets && d.main.itemSets.length) || 1;
+        for (let pi = 0; pi < (mainSub ? mainSets : 1); pi++){
+          pdfSnapshots.push({dishTitle, pageIndex: d.main.startPage + pi, pages: pageObjs, items: pagesItems, fileName: file.name, pageLabel: pi ? 'Main page (continued)' : 'Main page', isSubRecipe: mainSub, categories: d.main.categories || '', subName: mainSubName});
+        }
         d.subs.forEach(sub=>{
-          pdfSnapshots.push({dishTitle, pageIndex: sub.startPage, pages: pageObjs, items: pagesItems, fileName: file.name, pageLabel: subRecipeShortName(d.main.title, sub.title)});
+          const label = subRecipeShortName(d.main.title, sub.title);
+          const n = (sub.itemSets && sub.itemSets.length) || 1;
+          for (let pi = 0; pi < n; pi++){
+            pdfSnapshots.push({dishTitle, pageIndex: sub.startPage + pi, pages: pageObjs, items: pagesItems, fileName: file.name, pageLabel: pi ? label + ' (continued)' : label, isSubRecipe: true, categories: sub.categories || '', subName: label});
+          }
         });
       });
     }
@@ -4420,7 +4924,7 @@ async function handlePdfFiles(fileList, opts){
       const rendered = await pdfRenderPageImage(snap.pages[snap.pageIndex], snap.dishTitle+' — '+snap.pageLabel);
       if (rendered){
         if (!originalPageImages[snap.dishTitle]) originalPageImages[snap.dishTitle] = [];
-        const ent = {dataUrl: rendered.url, pageLabel: snap.pageLabel+' ('+snap.fileName+', page '+(snap.pageIndex+1)+')'};
+        const ent = {dataUrl: rendered.url, pageLabel: snap.pageLabel+' ('+snap.fileName+', page '+(snap.pageIndex+1)+')', isSubRecipe: !!snap.isSubRecipe, categories: snap.categories || '', subName: snap.subName || ''};
         try{ const geo = pdfRefGeometry(snap.items[snap.pageIndex], rendered.scale); if (geo) Object.assign(ent, geo); }catch(e){}
         originalPageImages[snap.dishTitle].push(ent);
         const region = pdfFindMethodRegion(snap.items[snap.pageIndex]);
@@ -4463,10 +4967,6 @@ async function handlePdfFiles(fileList, opts){
       }catch(e){}
       return;
     }
-    const added = commitRowsToDatabase();
-    setStatus(skipWarn+'Added '+added+' dish(es) to your recipe database from PDF ('+totalTasks+' tasks): '+dishNames.join(', ')+'.'+noteMsg, skipWarn?'warn':'ok');
-    appMode = 'weekly';
-    renderApp();
   } catch(err){
     ({ROWS, paxByDish, eventDayOverride, eventDateByDish, originalPageImages, methodCrops} = prevPdf);
     setStatus('Could not read that PDF ('+(err && err.message ? err.message : 'unknown error')+'). It may be scanned, password-protected or damaged. Your previous list has been kept.', 'err');
@@ -4516,13 +5016,6 @@ function handleWorkbookObject(wbObj, fileName, rawBytes){
         if (typeof showOutputChoice==='function'){ if (pbSorting){ pbSorting = false; const oc=document.getElementById('outputChoice'); if (oc){ oc.hidden = true; oc.innerHTML=''; } const v=document.getElementById('preplistTab'); if (v) v.scrollIntoView(); } else showOutputChoice('upload'); }
         return;
       }
-      const added = commitRowsToDatabase();
-      let msg = 'Added '+added+' dishes to your recipe database ('+itemsFound+' tasks): '+dishNames.join(', ')+'.';
-      if (skipped.length) msg += ' No rows found on: '+skipped.join(', ')+' — check those tabs have an "Item" or "PAX" cell.';
-      if (errored.length) msg += ' Failed to read: '+errored.join(', ')+'.';
-      setStatus(msg, errored.length ? 'err' : 'ok');
-      appMode = 'weekly';
-      renderApp();
     };
     // 4.7.9: attach plated-dish photos on Sort-now / sheet-builder path (handleFile already did this).
     if (rawBytes && typeof attachXlsxDishPhotos === 'function'){
@@ -4573,13 +5066,6 @@ function handleFile(file){
         return;
       }
 
-      const added = commitRowsToDatabase();
-      let msg = 'Added '+added+' dishes to your recipe database ('+itemsFound+' tasks): '+dishNames.join(', ')+'.';
-      if (skipped.length) msg += ' No rows found on: '+skipped.join(', ')+' — check those tabs have an "Item" or "PAX" cell.';
-      if (errored.length) msg += ' Failed to read: '+errored.join(', ')+'.';
-      setStatus(msg, errored.length ? 'err' : 'ok');
-      appMode = 'weekly';
-      renderApp();
     } catch(err){
       setStatus('Could not read that file ('+(err && err.message ? err.message : 'unknown error')+'). Please upload an .xlsx, .xls or .csv spreadsheet, or a production tool PDF.', 'err');
     }
@@ -4621,10 +5107,6 @@ document.getElementById('parsePasteBtn').addEventListener('click', ()=>{
     return;
   }
 
-  const added = commitRowsToDatabase();
-  setStatus('Added '+added+' dish(es) — "Pasted list" — to your recipe database ('+items.length+' tasks).', 'ok');
-  appMode = 'weekly';
-  renderApp();
 });
 
 document.getElementById('clearBtn').addEventListener('click', ()=>{
@@ -4634,9 +5116,6 @@ document.getElementById('clearBtn').addEventListener('click', ()=>{
   setStatus(''); renderApp();
 });
 
-document.getElementById('dbImportInput').addEventListener('change', e=>{
-  if (e.target.files[0]) importDatabaseFile(e.target.files[0]);
-});
 
 document.getElementById('bulkPaxBtn').addEventListener('click', ()=>{
   const p = parsePaxInput(document.getElementById('bulkPax').value);
@@ -4692,8 +5171,6 @@ function pdfNoYieldNote(dish){
 }
 function storePax(dish, n){
   if (n===undefined) delete paxByDish[dish]; else paxByDish[dish] = n;
-  // keep this week's Recipe database pick in step, so Generate again doesn't undo the edit
-  if (toolMode==='database' && weeklySelection[dish]) weeklySelection[dish].pax = n===undefined ? '' : String(n);
 }
 // Re-renders every view (and so every print block and the data each export reads), then
 // puts the cursor back in the box being typed in, with exactly what was typed (e.g. "12.").
@@ -5433,23 +5910,16 @@ function render(){
   renderPaxPanel();
   renderStaffingPanel();
   if (ROWS.length===0){
-    const emptyMsg = (toolMode==='database' && appMode==='weekly')
-      ? 'Tick some dishes and hit Generate above to build this week\'s preplist.'
-      : 'Upload a preplist workbook or paste rows above to get started.';
+    const emptyMsg = 'Upload a preplist workbook or paste rows above to get started.';
     area.innerHTML = versionSwitchHtml() + poPanelHtml() + `<div class="panel"><div class="empty"><div class="big">Nothing generated yet</div>${emptyMsg}</div></div>`;
     return;
   }
 
   maybeSurveyPrompt();
-  let html = versionSwitchHtml() + sampleBannerHtml() + pdfCookedBannerHtml(ROWS) + renderMasterSummary() + poPanelHtml() + yieldPanelHtml() + blockedDaysPanelHtml() + costSummaryHtml();
+  let html = versionSwitchHtml() + sampleBannerHtml() + pdfCookedBannerHtml(ROWS) + renderMasterSummary() + poPanelHtml() + blockedDaysPanelHtml() + costSummaryHtml();
 
-  const u480MoreViews = `<button class="${viewMode==='item'?'':'secondary'}" onclick="setView('item')" type="button" id="itemViewBtn">By item</button>
-    <button class="${viewMode==='week'?'':'secondary'}" onclick="setView('week')" type="button" id="weekViewBtn">Week calendar</button>
-    <button class="${viewMode==='order'?'':'secondary'}" onclick="setView('order')" type="button" id="orderViewBtn">Order sheet</button>
-    <button class="${viewMode==='order47'?'':'secondary'}" onclick="setView('order47')" type="button" id="order47ViewBtn">Order (batched)</button>
-    <button class="${viewMode==='recipes'?'':'secondary'}" onclick="setView('recipes')" type="button" id="recipesViewBtn">Yield library</button>
-    <button class="${viewMode==='voice'?'':'secondary'}" onclick="setView('voice')" type="button" id="voiceViewBtn">Voice add</button>
-    ${Object.keys(originalPageImages).length ? `<button class="${viewMode==='orig'?'':'secondary'}" onclick="setView('orig')" type="button" id="origViewBtn">📖 Original PTs</button>` : ''}`;
+  const u480MoreViews = ''; // 4.8.35-r13: More views feature removed
+
   const u480ExportBtns = `${viewMode==='dish' ? `<button class="secondary" onclick="exportDishesToXlsx()" type="button" data-export="exportDishesToXlsx" title="By dish Excel">📊 Excel · By dish</button>`
       : viewMode==='section' ? `<button class="secondary" onclick="exportSectionsToXlsx()" type="button" data-export="exportSectionsToXlsx" title="By section Excel">📊 Excel · By section</button>`
       : viewMode==='priority' || viewMode==='week' ? `<button class="secondary" onclick="exportDaysToXlsx()" type="button" data-export="exportDaysToXlsx" title="By day Excel">📊 Excel · By day</button>`
@@ -5464,6 +5934,7 @@ function render(){
     <button class="secondary" onclick="shareOrganised47()" type="button" title="Share or open email — you press send">✉️ Email sheet</button>`;
   const u480PrintBtns = `<button class="secondary" onclick="printAllSections()" type="button">🖨️ Print all sections (one page complete)</button>
     <button class="secondary" onclick="printAllDays()" type="button">🖨️ Print all prep days (one page complete)</button>
+    <button class="secondary" type="button" id="printOrigWithRefBtn" onclick="printOriginalsWithRefFilled()" title="Print the uploaded original PT pages with Ref # (supplier + delivery date) filled from requisitions">🖨️ Print Original Production tools with REF# filled up</button>
     ${printMethodToggleHtml()}`;
   /* 4.8.6: Team ops (Roster/Dispatch/Morning brief/Swap) hidden — restore by setting SHOW_TEAM_OPS true */
   const SHOW_TEAM_OPS = false;
@@ -5472,12 +5943,14 @@ function render(){
     <button class="secondary" onclick="setView('brief47')" type="button" id="brief47ViewBtn">Morning brief</button>
     <button class="secondary" onclick="setView('swap47')" type="button" id="swap47ViewBtn">Swap</button>` : '';
   const u480Grouped = (window.Prepline480 && Prepline480.groupsHtml)
-    ? Prepline480.groupsHtml({ moreViews: u480MoreViews, exportBtns: u480ExportBtns, printBtns: u480PrintBtns, teamBtns: u480TeamBtns })
-    : `<div class="viewtoggle no-print" style="margin-top:8px;">${u480MoreViews}</div><div class="row no-print" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">${u480ExportBtns}${u480TeamBtns}</div><div class="row no-print print-row" style="margin-bottom:20px;gap:8px;align-items:center;">${u480PrintBtns}</div>`;
+    ? Prepline480.groupsHtml({ exportBtns: u480ExportBtns, printBtns: u480PrintBtns, teamBtns: u480TeamBtns })
+    : `<div class="row no-print" style="margin-bottom:10px;gap:8px;flex-wrap:wrap;">${u480ExportBtns}${u480TeamBtns}</div><div class="row no-print print-row" style="margin-bottom:20px;gap:8px;align-items:center;">${u480PrintBtns}</div>`;
+  const hasOriginalPTs = Object.keys(originalPageImages).length > 0;
   html += `<div class="u47-plan-toggle no-print" id="u47PlanToggle" role="tablist" aria-label="Planning view">
     <button type="button" class="u47-plan-btn ${viewMode==='dish'?'on':''}" onclick="setView('dish')">By dish</button>
     <button type="button" class="u47-plan-btn ${viewMode==='priority'?'on':''}" onclick="setView('priority')">By day</button>
     <button type="button" class="u47-plan-btn ${viewMode==='section'?'on':''}" onclick="setView('section')">By section</button>
+    ${hasOriginalPTs ? `<button type="button" class="u47-plan-btn ${viewMode==='orig'?'on':''}" onclick="setView('orig')" id="origViewBtn">📖 Original PTs</button>` : ''}
   </div>
   ${u480Grouped}
   ${!includeMethodInPrint && Object.keys(methodCrops).length ? '<div class="no-print pmt-note">Printouts leave out the Method screen captures. 📖 View original still shows them on screen.</div>' : ''}`;
@@ -6533,7 +7006,7 @@ function proActive(){
 }
 function proGate(reason){ if (proActive()) return true; AutoprodLicence.openUpgrade(reason); return false; }
 const PRO_KEYS = {templates:'prepPro_templates_v1', stations:'prepPro_stations_v1', profiles:'prepPro_profiles_v1', profilePrefix:'prepPro_profile_'};
-const PROFILE_DATA_KEYS = [DB_STORAGE_KEY, ONETIME_STORAGE_KEY, PRO_KEYS.templates, PRO_KEYS.stations];
+const PROFILE_DATA_KEYS = [PRO_KEYS.templates, PRO_KEYS.stations];   // r14: uploads are never stored per kitchen
 function proGet(k, d){ try{ const v = localStorage.getItem(k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } }
 function proSet(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
 function proEsc(s){ return escapeHtml(String(s==null?'':s)).replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
@@ -6765,7 +7238,7 @@ function renderProPanel(){
           <button class="secondary" type="button" id="proAddStationBtn" onclick="addCustomStation()">Add station</button></div>
       </details>
       <details class="pro-box"><summary>Kitchens (${ps.list.length})</summary>
-        <div class="pro-per" style="margin:6px 0;">Each kitchen keeps its own recipe database, current list, templates and stations on this device. Current: <b>${proEsc(ps.active)}</b></div>
+        <div class="pro-per" style="margin:6px 0;">Each kitchen keeps its own templates and stations on this device (uploaded files are never saved). Current: <b>${proEsc(ps.active)}</b></div>
         <div class="row" style="gap:6px;"><div class="field" style="flex:1 1 150px;"><input type="text" id="proKitchenName" placeholder="New kitchen name" maxlength="40"></div>
           <button class="secondary" type="button" id="proAddKitchenBtn" onclick="addKitchen()">Add and switch</button></div>
         ${ps.list.length>1 ? `<div class="row" style="gap:6px; margin-top:8px;"><select id="proKitchenDelete" class="rowsel">${ps.list.filter(n=>n!==ps.active).map(n=>`<option value="${proEsc(n)}">${proEsc(n)}</option>`).join('')}</select><button class="ghost" type="button" onclick="deleteKitchen()" style="color:var(--prot);">Delete kitchen</button></div>` : ''}
@@ -7177,7 +7650,7 @@ const ORDER_GROUP_FOOT = [];   // feature 6 adds a cost total line: (group) => h
 function poOrderCell(L, print){
   const m = L.po; if (!m || m.status==='sub') return '';
   if (m.status==='none') return print ? 'not on a PO' : '<span class="po-chip none">no PO</span>';
-  if (m.status==='nodelivery') return print ? 'no delivery within 3 days' : '<span class="po-chip none">no delivery within 3 days</span>';
+  if (m.status==='nodelivery') return print ? 'no delivery in window' : '<span class="po-chip none">no delivery in window</span>';
   const it = m.item, po = it.po;
   const txt = poRefText(it) + (m.status==='check'?' (check)':'');
   return print ? escapeHtml(txt) : `<span class="po-chip ${m.status}" title="${escapeHtml(it.supplier+' · '+it.desc)}">🧾 ${escapeHtml(txt)}</span>`;
@@ -7261,7 +7734,7 @@ function yieldCellHtml(L, print){
   return print ? escapeHtml(txt) : `<span class="yl-chip ${c.status}" title="${escapeHtml(c.r.label)}">${escapeHtml(txt)}</span>`;
 }
 const YIELD_ORDER_COL = {th:'Yield check', td:L=>yieldCellHtml(L, false), print:L=>yieldCellHtml(L, true), yieldCol:true};
-function yieldPanelHtml(){
+function yieldPanelHtml(){ return ''; /* removed 4.8.35-r11 Cooking yield check step */
   if (!POS.length || !ROWS.length) return '';
   const lines = orderLines().filter(L=>{ const c = yieldCheck(L); return c && c.status!=='na'; });
   const n = {ok:0, low:0, high:0, nocat:0}; lines.forEach(L=>n[yieldCheck(L).status]++);
@@ -7280,7 +7753,7 @@ function yieldPanelHtml(){
     </details>
   </div>`;
 }
-function syncPoCol(){ [PO_ORDER_COL, YIELD_ORDER_COL].forEach(c=>{ const i = ORDER_EXTRA_COLS.indexOf(c); const want = POS.length && (c!==PO_ORDER_COL || poInViews); if (want && i<0) ORDER_EXTRA_COLS.push(c); if (!want && i>=0) ORDER_EXTRA_COLS.splice(i,1); }); }
+function syncPoCol(){ /* YIELD_ORDER_COL removed with Cooking yield check (4.8.35-r11) */ const c = PO_ORDER_COL; const i = ORDER_EXTRA_COLS.indexOf(c); const want = POS.length && poInViews; if (want && i<0) ORDER_EXTRA_COLS.push(c); if (!want && i>=0) ORDER_EXTRA_COLS.splice(i,1); }
 syncPoCol();
 function orderQtyText(L){ return L.hasQty ? `${fmtNum(L.order.n)} ${escapeHtml(L.order.u)}` : '<span class="needpax">set pax</span>'; }
 function needQtyText(L){ return L.hasQty ? `${fmtNum(L.need.n)} ${escapeHtml(L.need.u)}` : '<span class="needpax">set pax</span>'; }
@@ -8232,6 +8705,40 @@ function pwaShowUpdate(reg){
     if (w) w.postMessage({type: 'SKIP_WAITING'}); else location.reload();
   };
 }
+// 4.8.35-r13: one-shot self-heal if a broken SW/cache build is still controlling this tab.
+const PREPLINE_SW_EXPECT = '4.8.35-r19';
+const PREPLINE_SW_HEAL_KEY = 'prepline.swHeal.4.8.35-r19';
+function preplineSwHealOnce(reason){
+  try {
+    if (sessionStorage.getItem(PREPLINE_SW_HEAL_KEY)) return;
+    sessionStorage.setItem(PREPLINE_SW_HEAL_KEY, reason || '1');
+  } catch (e) {}
+  if (!('serviceWorker' in navigator)) { location.reload(); return; }
+  Promise.resolve()
+    .then(async () => {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(regs.map(r => r.unregister()));
+      if (window.caches && caches.keys) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter(k => String(k).indexOf('prepline:') === 0).map(k => caches.delete(k)));
+      }
+    })
+    .catch(() => {})
+    .then(() => { location.reload(); });
+}
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('message', (ev) => {
+    const d = ev && ev.data;
+    if (!d || d.type !== 'PREPLINE_SW_ACTIVATED') return;
+    // Any newly activated SW for this scope → one-shot reload so stale HTML/JS drops.
+    // (Do not require version === EXPECT: an older tab may still expect r2/r3.)
+    try {
+      if (sessionStorage.getItem(PREPLINE_SW_HEAL_KEY + ':claimed')) return;
+      sessionStorage.setItem(PREPLINE_SW_HEAL_KEY + ':claimed', '1');
+    } catch (e) {}
+    location.reload();
+  });
+}
 function pwaInit(){
   if (!pwaEnabled()) return;
   pwaInjectHead();
@@ -8239,10 +8746,30 @@ function pwaInit(){
   let reloading = false;
   const hadController = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadController || reloading || !window.__pwaReloadAsked) return;     // first install, or another tab updated: never reload this one
-    reloading = true; location.reload();
+    // 4.8.35-r5: returning visitors auto-reload once when a new SW claims this tab.
+    // First install (no prior controller) stays put. __pwaReloadAsked still works for the banner.
+    if (!hadController || reloading) return;
+    reloading = true;
+    try { sessionStorage.setItem(PREPLINE_SW_HEAL_KEY + ':claimed', '1'); } catch (e) {}
+    location.reload();
   });
   navigator.serviceWorker.register(PWA_CONFIG.basePath + 'sw.js', {scope: PWA_CONFIG.basePath}).then(reg => {
+    try {
+      const send = (r) => {
+        if (!r || !r.active) return;
+        const ch = new MessageChannel();
+        ch.port1.onmessage = (ev) => {
+          const v = ev && ev.data && ev.data.version;
+          if (v && v !== PREPLINE_SW_EXPECT) {
+            preplineSwHealOnce('version-mismatch:' + v);
+          }
+        };
+        try { r.active.postMessage({type:'GET_VERSION'}, [ch.port2]); } catch (e) {}
+      };
+      send(reg);
+      if (navigator.serviceWorker.controller) send({active: navigator.serviceWorker.controller});
+    } catch (e) {}
+
     window.__pwaReg = reg;
     if (reg.waiting && navigator.serviceWorker.controller) pwaShowUpdate(reg);
     reg.addEventListener('updatefound', () => {
@@ -8261,14 +8788,11 @@ render = function(){ _v33BaseRender(); renderIngPanel(); };
 // ================= end Prepline v3.3 features =================
 
 proBeforeInit();
-loadDatabase();
-loadOnetimeSession();
+clearLegacyUploadStorage();   // r14: uploads are session-only
 try{
   if (window.PreplineRules && PreplineRules.syncBatchableToUi) PreplineRules.syncBatchableToUi();
 }catch(e){}
-const hasExistingDb = Object.keys(dishDatabase).length>0;
-toolMode = (ROWS && ROWS.length>0) ? 'onetime' : (hasExistingDb ? 'database' : 'onetime');
-appMode = hasExistingDb ? 'weekly' : 'database';
+toolMode = 'onetime';
 renderApp();
 proAfterInit();
 openSharedViewFromHash();   // v3.3: a team-share link opens the read-only list (nothing is stored)
@@ -8435,9 +8959,14 @@ function asIsModelFromRows(){
     const c = pbCatForSection(r.section);
     let ref = '';
     try {
-      if (typeof poMatchFor === 'function' && POS && POS.length) {
+      const stamp = (typeof subPageStampForDish === 'function') ? subPageStampForDish(r.dish) : null;
+      if (stamp !== null){ ref = stamp || ''; }
+      else if (typeof poMatchFor === 'function' && POS && POS.length) {
         const m = poMatchFor(r.task, {functionDate: getEventDateStr(r.dish), forFill:true});
-        if (m && m.status === 'ok') ref = (typeof poRefFillText === 'function' ? poRefFillText(m) : (m.boxText || ''));
+        if (m && m.status === 'ok'){
+          ref = (typeof poRefFillText === 'function' ? poRefFillText(m) : (m.boxText || ''));
+          poLogFill(r.task, m);
+        }
       }
     } catch (e) { ref = ''; }
     d.rows.push({item:r.task, qty:r.qty, unit:r.unit||'', cat:c?c.k:'', section:r.section||'', day:r.day||'', ref}); });
@@ -8719,8 +9248,7 @@ function renderOrder47(){
   });
 }
 function renderRecipes47(){
-  if (!window.PreplineUpgrades47) return '';
-  return PreplineUpgrades47.recipeLibHtml(escapeHtml);
+  return '';   // r14: recipe library removed (uploads are session-only)
 }
 function renderVoice47(){
   if (!window.PreplineUpgrades47) return '';
@@ -8941,6 +9469,10 @@ function afterRowsLoaded47(meta){
 window.__preplineBridge = {
   getRows: () => ROWS,
   setRows: (rows) => { ROWS = rows; },
+  getPOS: () => POS,
+  setPOS: (pos) => { POS = pos; try{ poMatchCache = null; }catch(e){} },
+  clearPoCache: () => { try{ poMatchCache = null; }catch(e){} },
+  getOriginals: () => originalPageImages,
   clearList: () => { ROWS = []; paxByDish = {}; eventDateByDish = {}; eventDayOverride = {}; originalPageImages = {}; methodCrops = {}; },
   setPax: (d, n) => { paxByDish[d] = n; },
   setEventDay: (d, v) => { eventDayOverride[d] = v; },
@@ -8962,5 +9494,6 @@ document.addEventListener('DOMContentLoaded', pbWireDrop);
 
 </script>
 <script src="brand.js"></script>
+<script src="ui-r14.js"></script>
 </body>
 </html>

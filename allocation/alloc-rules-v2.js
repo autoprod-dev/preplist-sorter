@@ -77,7 +77,7 @@ function build(wo,S,E){const L=wo.lines;const out=new Map();const skipped=[];con
   if(col==='C9DAF8'&&/platter/i.test(it)&&!/fruit/i.test(it)){buffet[ek]=null;ctx[ek]={t:'platter'};
    if(/bagel/i.test(it)){put('Sandwich',l.date,'salmon bagel',(l.qty||1)*10,{...base,kind:'sum',fill:CYAN});continue;}
    if(/croissant/i.test(it)){const mk=String(l.notes||'').match(/make\s*(\d+)/i);put('Sandwich',l.date,'turkey croissant',(l.qty||1)*12,{...base,kind:'sum',fill:CYAN,flag:mk?'Notes say make '+mk[1]+' platters; counted '+l.qty+' — confirm':null});continue;}
-   put('Sandwich',l.date,'sandwich platters',l.qty||1,{...base,kind:'count',flag:'Platter total — Paula\'s counts differed by 1–6 last time; confirm'});continue;}
+   put('Sandwich',l.date,'sandwich platters',l.qty||1,{...base,kind:'count',flag:'Platter total — colour legend counts differed by 1–6 last time; confirm'});continue;}
   if(col==='70AD47'){const n=/cheese and charcuterie/i.test(it)?'cheese and charcuterie':/cheese platter/i.test(it)?'cheese platter':/charcuterie/i.test(it)?'charcuterie platter':nm(it);
    put('Salad',l.date,n,typeof l.qtyRaw==='string'&&isNaN(+l.qtyRaw)?l.qtyRaw.trim():l.qty,{...base,kind:'count'});continue;}
   if(col==='C9DAF8'&&/^(sandwich|wrap)\s*-/i.test(it)&&platEv.has(ek)&&(!buffet[ek]||buffet[ek].grab)){skip(l,'platter filling (choice inside a sandwich/wrap platter order)');continue;}
